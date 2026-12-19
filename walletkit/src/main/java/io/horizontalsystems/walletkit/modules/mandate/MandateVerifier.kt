@@ -64,6 +64,8 @@ internal class MandatePolicy(val id: String, keys: Map<String, String>) {
         require(publicKeys.values.all { Ed25519.validatePublicKeyFull(it, 0) })
     }
 
+    val memberCount: Int get() = publicKeys.size
+
     fun key(signer: String): ByteArray? = publicKeys[signer]?.copyOf()
 
     companion object {
@@ -94,6 +96,8 @@ internal sealed interface MandateResult {
 }
 
 internal class MandateVerifier(private val policy: MandatePolicy, private val walletNetwork: String) {
+    val committeeSize: Int get() = policy.memberCount
+
     fun verify(input: String, now: Instant): MandateResult {
         val document = try {
             decodeMandate(input)

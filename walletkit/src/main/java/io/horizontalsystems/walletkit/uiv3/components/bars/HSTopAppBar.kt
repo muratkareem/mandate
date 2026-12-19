@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
+import androidx.compose.material.IconButton
 import androidx.compose.material.ripple
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -31,12 +31,14 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.R.string.Button_Back
 import io.horizontalsystems.walletkit.ui.compose.ComposeAppTheme
 import io.horizontalsystems.walletkit.ui.compose.TranslatableString
+import io.horizontalsystems.walletkit.ui.compose.WalletUi
 import io.horizontalsystems.walletkit.ui.compose.components.HsIconButton
 import io.horizontalsystems.walletkit.ui.compose.components.IMenuItem
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
@@ -63,30 +65,21 @@ fun HSTopAppBar(
             Text(
                 modifier = Modifier.padding(start = 4.dp),
                 text = title,
-                style = ComposeAppTheme.typography.headline1
+                style = ComposeAppTheme.typography.headline1,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         },
         navigationIcon = {
             if (onBack != null) {
-                Box(
-                    modifier = Modifier
-                        .padding(start = 4.dp)
-                        .size(40.dp),
+                IconButton(
+                    modifier = Modifier.padding(start = 4.dp).size(WalletUi.touchTarget),
+                    onClick = onBack,
                 ) {
                     Icon(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = ripple(
-                                    bounded = false,
-                                    color = ComposeAppTheme.colors.leah
-                                ),
-                                onClick = onBack
-                            ),
                         painter = painterResource(id = backIcon ?: R.drawable.arrow_m_left_24),
                         contentDescription = stringResource(Button_Back),
-                        tint = ComposeAppTheme.colors.grey
+                        tint = ComposeAppTheme.colors.grey,
                     )
                 }
             }
@@ -115,7 +108,7 @@ fun HSTopAppBar(
                                                 onClick = menuItem.onClick
                                             ),
                                         painter = painterResource(menuItem.icon),
-                                        contentDescription = null,
+                                        contentDescription = menuItem.title.getString(),
                                         tint = menuItem.tint
                                     )
                                     if (menuItem.showAlertDot) {
@@ -132,7 +125,7 @@ fun HSTopAppBar(
                                 }
                             } else {
                                 Text(
-                                    text = menuItem.title.getString().uppercase(),
+                                    text = menuItem.title.getString(),
                                     style = ComposeAppTheme.typography.headline2,
                                     color = if (menuItem.enabled) ComposeAppTheme.colors.leah else ComposeAppTheme.colors.grey,
                                     modifier = Modifier
@@ -202,7 +195,7 @@ fun HSTopAppBar(
 }
 
 @Composable
-fun MenuDropdown(menuItemDropdown: MenuItemDropdown)     {
+fun MenuDropdown(menuItemDropdown: MenuItemDropdown) {
     var expanded by remember { mutableStateOf(false) }
     Box(
         modifier = Modifier.size(40.dp),
@@ -235,7 +228,7 @@ fun MenuDropdown(menuItemDropdown: MenuItemDropdown)     {
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = { expanded = false },
-        shape = RoundedCornerShape(16.dp),
+        shape = WalletUi.panel,
         containerColor = ComposeAppTheme.colors.lawrence,
         modifier = Modifier.defaultMinSize(minWidth = 200.dp)
     ) {

@@ -223,6 +223,7 @@ class TokenBalanceViewModel(
             error = if (balanceViewItem?.syncingProgress?.progress != null) {
                 TokenBalanceModule.TokenBalanceError(
                     message = Translator.getString(R.string.Transactions_WaitForSync),
+                    icon = R.drawable.ic_clock,
                 )
             } else if (balanceViewItem?.warning != null) {
                 balanceViewItem?.warning?.let {
@@ -234,7 +235,8 @@ class TokenBalanceViewModel(
                 }
             } else {
                 TokenBalanceModule.TokenBalanceError(
-                    message = Translator.getString(R.string.Transactions_EmptyList)
+                    message = Translator.getString(R.string.Transactions_EmptyList),
+                    icon = R.drawable.ic_outgoingraw,
                 )
             }
         } else {

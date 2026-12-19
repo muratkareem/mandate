@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Button
 import androidx.compose.material.Icon
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.ui.compose.ComposeAppTheme
+import io.horizontalsystems.walletkit.ui.compose.WalletUi
 import io.horizontalsystems.walletkit.ui.compose.components.ButtonPrimaryDefaults
 import io.horizontalsystems.walletkit.uiv3.components.HSPreview
 
@@ -35,7 +35,7 @@ fun HSIconButton(
 
     Button(
         modifier = Modifier.size(buttonProps.buttonSize),
-        shape = RoundedCornerShape(percent = 50),
+        shape = WalletUi.control,
         onClick = onClick,
         colors = ButtonPrimaryDefaults.textButtonColors(
             backgroundColor = buttonProps.backgroundColor,
@@ -70,7 +70,7 @@ fun HSIconButtonTinted(
 
     Button(
         modifier = Modifier.size(buttonProps.buttonSize),
-        shape = RoundedCornerShape(percent = 50),
+        shape = WalletUi.control,
         onClick = onClick,
         colors = ButtonPrimaryDefaults.textButtonColors(
             backgroundColor = buttonProps.backgroundColor,
@@ -95,7 +95,7 @@ fun HSIconButtonTinted(
 @Composable
 private fun getButtonProps(size: ButtonSize, style: ButtonStyle, variant: ButtonVariant): IconButtonProps {
     val buttonSize = when (size) {
-        ButtonSize.Medium -> 56.dp
+        ButtonSize.Medium -> WalletUi.touchTarget
         ButtonSize.Small -> 32.dp
     }
     val iconSize = when (size) {
@@ -112,8 +112,8 @@ private fun getButtonProps(size: ButtonSize, style: ButtonStyle, variant: Button
         ButtonVariant.Primary -> {
             when (style) {
                 ButtonStyle.Solid -> {
-                    backgroundColor = ComposeAppTheme.colors.jacob
-                    contentColor = ComposeAppTheme.colors.lawrence
+                    backgroundColor = ComposeAppTheme.colors.actionFill
+                    contentColor = ComposeAppTheme.colors.onAction
                     disabledBackgroundColor = ComposeAppTheme.colors.blade
                     disabledContentColor = ComposeAppTheme.colors.andy
                 }
@@ -131,8 +131,8 @@ private fun getButtonProps(size: ButtonSize, style: ButtonStyle, variant: Button
                 ButtonStyle.Solid -> {
                     when (size) {
                         ButtonSize.Medium -> {
-                            backgroundColor = ComposeAppTheme.colors.leah
-                            contentColor = ComposeAppTheme.colors.lawrence
+                            backgroundColor = ComposeAppTheme.colors.blade
+                            contentColor = ComposeAppTheme.colors.leah
                             disabledBackgroundColor = ComposeAppTheme.colors.blade
                             disabledContentColor = ComposeAppTheme.colors.andy
                         }

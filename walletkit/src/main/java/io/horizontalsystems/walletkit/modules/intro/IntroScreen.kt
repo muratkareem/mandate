@@ -1,18 +1,20 @@
 package io.horizontalsystems.walletkit.modules.intro
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -23,113 +25,70 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.horizontalsystems.walletkit.R
-import io.horizontalsystems.walletkit.ui.compose.components.RadialBackground
+import io.horizontalsystems.walletkit.ui.compose.ComposeAppTheme
+import io.horizontalsystems.walletkit.ui.compose.WalletUi
 import io.horizontalsystems.walletkit.ui.compose.components.SliderIndicator
 import io.horizontalsystems.walletkit.ui.compose.components.body_grey
 import io.horizontalsystems.walletkit.ui.compose.components.title3_leah
-import kotlinx.coroutines.launch
 import io.horizontalsystems.walletkit.uiv3.components.controls.HSButton
+import kotlinx.coroutines.launch
 
 @Composable
 fun IntroScreen() {
     val viewModel = viewModel<IntroViewModel>(factory = IntroModule.Factory())
-
-    val pageCount = 3
-    val pagerState = rememberPagerState(initialPage = 0) { pageCount }
-    RadialBackground()
-    HorizontalPager(
-        modifier = Modifier.fillMaxSize(),
-        state = pagerState,
-        verticalAlignment = Alignment.Top,
-    ) { index ->
-        SlidingContent(viewModel.slides[index])
-    }
-
-    StaticContent(viewModel, pagerState, pageCount)
-}
-
-@Composable
-private fun StaticContent(viewModel: IntroViewModel, pagerState: PagerState, pageCount: Int) {
-    val coroutineScope = rememberCoroutineScope()
+    val scope = rememberCoroutineScope()
+    val pagerState = rememberPagerState { viewModel.slides.size }
 
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = Modifier
+            .fillMaxSize()
+            .background(ComposeAppTheme.colors.tyler)
+            .safeDrawingPadding()
+            .padding(bottom = WalletUi.gutter),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Spacer(Modifier.weight(2f))
-        Spacer(Modifier.height(326.dp))
-        Spacer(Modifier.weight(1f))
-        SliderIndicator(
-            total = pageCount,
-            current = pagerState.currentPage
-        )
-        Spacer(Modifier.weight(1f))
-        //Text
-        Column(
-            modifier = Modifier
-                .height(120.dp)
-                .fillMaxWidth(),
-        ) {
-            val title = viewModel.slides[pagerState.currentPage].title
-            Crossfade(targetState = title) { titleRes ->
-                title3_leah(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
-                    text = stringResource(titleRes),
-                    textAlign = TextAlign.Center
-                )
-            }
-            Spacer(Modifier.height(16.dp))
-            val subtitle = viewModel.slides[pagerState.currentPage].subtitle
-            Crossfade(targetState = subtitle) { subtitleRes ->
-                body_grey(
-                    text = stringResource(subtitleRes),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 48.dp),
-                    textAlign = TextAlign.Center
-                )
-            }
+        HorizontalPager(
+            modifier = Modifier.weight(1f),
+            state = pagerState,
+        ) { index ->
+            IntroSlide(viewModel.slides[index])
         }
-        Spacer(Modifier.weight(2f))
+        SliderIndicator(total = pagerState.pageCount, current = pagerState.currentPage)
         HSButton(
-            modifier = Modifier
-                .padding(horizontal = 24.dp)
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = WalletUi.gutter),
             title = stringResource(R.string.Button_Next),
             onClick = {
-                if (pagerState.currentPage + 1 < pageCount) {
-                    coroutineScope.launch {
-                        pagerState.animateScrollToPage(pagerState.currentPage + 1)
-                    }
+                if (pagerState.currentPage + 1 < pagerState.pageCount) {
+                    scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                 } else {
                     viewModel.onStartClicked()
                 }
-            })
-        Spacer(Modifier.height(60.dp))
+            },
+        )
     }
 }
 
 @Composable
-private fun SlidingContent(slideData: IntroModule.IntroSliderData) {
-    val nightMode = isSystemInDarkTheme()
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
+private fun IntroSlide(slide: IntroModule.IntroSliderData) {
+    val image = if (isSystemInDarkTheme()) slide.imageDark else slide.imageLight
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Spacer(Modifier.weight(2f))
-        Image(
-            modifier = Modifier.size(width = 326.dp, height = 326.dp),
-            painter = painterResource(if (nightMode) slideData.imageDark else slideData.imageLight),
-            contentDescription = null,
-        )
-        Spacer(Modifier.weight(1f))
-        //switcher
-        Spacer(Modifier.height(30.dp))
-        Spacer(Modifier.weight(1f))
-        //Text
-        Spacer(Modifier.height(120.dp))
-        Spacer(Modifier.weight(2f))
-        Spacer(Modifier.height(110.dp))
+        val artworkSize = minOf(maxWidth, maxHeight * 0.55f, 280.dp)
+        Column(
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Image(
+                modifier = Modifier.size(artworkSize),
+                painter = painterResource(image),
+                contentDescription = null,
+            )
+            title3_leah(text = stringResource(slide.title), textAlign = TextAlign.Center)
+            body_grey(text = stringResource(slide.subtitle), textAlign = TextAlign.Center)
+        }
     }
 }

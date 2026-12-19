@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -29,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -62,6 +64,7 @@ import io.horizontalsystems.walletkit.modules.walletconnect.WCErrorNoAccountShee
 import io.horizontalsystems.walletkit.modules.walletconnect.WCManager.SupportState
 import io.horizontalsystems.walletkit.ui.compose.ComposeAppTheme
 import io.horizontalsystems.walletkit.ui.compose.components.BadgeText
+import io.horizontalsystems.walletkit.ui.compose.components.HsDivider
 import io.horizontalsystems.walletkit.uiv3.components.bottombars.HsNavigationBarItem
 import io.horizontalsystems.walletkit.uiv3.components.bottombars.HsNavigationBarItemDefaults
 import kotlinx.coroutines.delay
@@ -109,22 +112,23 @@ private fun MainScreen(
     }
 
     val uiState = viewModel.uiState
-    val navigationBarHeight = 56.dp
+    val navigationBarHeight = 62.dp
 
     Scaffold(
         containerColor = ComposeAppTheme.colors.tyler,
         bottomBar = {
             Column(
                 modifier = Modifier
-                    .background(ComposeAppTheme.colors.blade)
+                    .background(ComposeAppTheme.colors.lawrence)
                     .windowInsetsPadding(WindowInsets.navigationBars)
             ) {
                 if (uiState.torEnabled) {
                     TorStatusView()
                 }
+                HsDivider()
                 NavigationBar(
                     modifier = Modifier.height(navigationBarHeight),
-                    containerColor = ComposeAppTheme.colors.blade,
+                    containerColor = ComposeAppTheme.colors.lawrence,
                 ) {
                     uiState.mainNavItems.forEach { destination ->
                         HsNavigationBarItem(
@@ -149,10 +153,18 @@ private fun MainScreen(
                             colors = HsNavigationBarItemDefaults.colors(
                                 selectedIconColor = ComposeAppTheme.colors.jacob,
                                 unselectedIconColor = ComposeAppTheme.colors.grey,
-                                indicatorColor = ComposeAppTheme.colors.transparent,
+                                indicatorColor = ComposeAppTheme.colors.blade,
                                 selectedTextColor = ComposeAppTheme.colors.jacob,
                                 unselectedTextColor = ComposeAppTheme.colors.grey,
                             ),
+                            label = {
+                                Text(
+                                    text = stringResource(destination.mainNavItem.titleRes),
+                                    style = ComposeAppTheme.typography.captionSB,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
                             icon = {
                                 BadgedIcon(destination.badge) {
                                     Icon(

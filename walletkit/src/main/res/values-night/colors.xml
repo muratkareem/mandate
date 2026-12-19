@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="wallet_canvas">#121626</color>
     <!--Paired Colors-->
     <color name="jacob">@color/yellow_d</color>
     <color name="remus">@color/green_d</color>

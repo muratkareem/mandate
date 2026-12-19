@@ -256,11 +256,11 @@ fun TokenBalanceScreen(
             if (transactionItems.isNullOrEmpty()) {
                 item {
                     uiState.error?.let {
-                        VSpacer(82.dp)
+                        VSpacer(48.dp)
                         CardsErrorMessageDefault(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 64.dp),
+                                .padding(horizontal = 32.dp),
                             icon = painterResource(it.icon),
                             iconTint = ComposeAppTheme.colors.grey,
                             title = it.errorTitle,

@@ -153,6 +153,16 @@ private fun SettingSections(
         }
     }
 
+    CellUniversalLawrenceSection {
+        HsSettingCell(
+            R.string.Mandate_Title,
+            R.drawable.shield_24,
+            iconTint = ComposeAppTheme.colors.jacob,
+            onClick = { navigation.slideFromRight(MandatesPage) }
+        )
+    }
+
+    VSpacer(16.dp)
     BannerCarousel(banners = banners)
 
     CellUniversalLawrenceSection(
@@ -183,12 +193,6 @@ private fun SettingSections(
 
                     stat(page = StatPage.Settings, event = StatEvent.Open(StatPage.ManageWallets))
                 }
-            )
-        }, {
-            HsSettingCell(
-                R.string.Mandate_Title,
-                R.drawable.shield_24,
-                onClick = { navigation.slideFromRight(MandatesPage) }
             )
         }, {
             HsSettingCell(

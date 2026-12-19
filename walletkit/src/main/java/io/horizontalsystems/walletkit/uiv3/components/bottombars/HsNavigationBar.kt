@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import io.horizontalsystems.walletkit.ui.compose.WalletUi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.math.roundToInt
@@ -141,13 +142,13 @@ fun RowScope.HsNavigationBarItem(
             animationSpec = TweenSpec(durationMillis = 150)
         )
 
-        // The entire item is selectable, but only the indicator pill shows the ripple. To achieve
+        // The entire item is selectable, but only the indicator shows the ripple. To achieve
         // this, we re-map the coordinates of the item's InteractionSource into the coordinates of
         // the indicator.
         val deltaOffset: Offset
         with(LocalDensity.current) {
-            val indicatorWidth = 64.dp.roundToPx()
-            deltaOffset = Offset((itemWidth - indicatorWidth).toFloat() / 2, 12.dp.toPx())
+            val indicatorWidth = 48.dp.roundToPx()
+            deltaOffset = Offset((itemWidth - indicatorWidth).toFloat() / 2, 8.dp.toPx())
         }
 
         val offsetInteractionSource = remember(interactionSource, deltaOffset) {
@@ -158,7 +159,7 @@ fun RowScope.HsNavigationBarItem(
             Box(
                 Modifier
                     .layoutId(IndicatorRippleLayoutIdTag)
-                    .clip(MaterialTheme.shapes.medium)
+                    .clip(WalletUi.control)
                     .indication(offsetInteractionSource, ripple())
             )
         }
@@ -169,7 +170,7 @@ fun RowScope.HsNavigationBarItem(
                     .graphicsLayer { alpha = animationProgress.value }
                     .background(
                         color = colors.indicatorColor,
-                        shape = MaterialTheme.shapes.medium,
+                        shape = WalletUi.control,
                     )
             )
         }
@@ -272,7 +273,7 @@ private fun NavigationBarItemLayout(
         val iconPlaceable =
             measurables.first { it.layoutId == IconLayoutIdTag }.measure(looseConstraints)
 
-        val totalIndicatorWidth = (64.dp).roundToPx()
+        val totalIndicatorWidth = (48.dp).roundToPx()
         val animatedIndicatorWidth = (totalIndicatorWidth * animationProgressValue).roundToInt()
         val indicatorHeight = (32.dp).roundToPx()
         val indicatorRipplePlaceable =
@@ -349,7 +350,7 @@ private fun MeasureScope.placeLabelAndIcon(
 
     val unselectedIconY = (height - iconPlaceable.height) / 2
     val iconDistance = unselectedIconY - iconY
-    val offset = (iconDistance * (1 - animationProgress)).roundToInt()
+    val offset = if (alwaysShowLabel) 0 else (iconDistance * (1 - animationProgress)).roundToInt()
 
     val containerWidth = constraints.maxWidth
 

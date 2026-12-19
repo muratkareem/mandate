@@ -6,6 +6,7 @@ import java.time.Instant
 internal class MandatePaymentReview private constructor(
     val payment: MandatePayload,
     signers: List<String>,
+    val committeeSize: Int,
 ) {
     val approvers: String = signers.joinToString(", ")
     val approvalCount: Int = signers.size
@@ -26,7 +27,7 @@ internal class MandatePaymentReview private constructor(
             if (payment.expiresAt <= clock().epochSecond) {
                 return MandatePreparation.Failed(MandateError.EXPIRED)
             }
-            return MandatePreparation.Ready(MandatePaymentReview(payment, verification.signers))
+            return MandatePreparation.Ready(MandatePaymentReview(payment, verification.signers, verifier.committeeSize))
         }
     }
 }

@@ -47,14 +47,14 @@ fun CardsErrorMessageDefault(
     ) {
         Icon(
             modifier = Modifier
-                .padding(16.dp)
-                .size(72.dp),
+                .padding(bottom = 4.dp)
+                .size(36.dp),
             painter = icon,
             contentDescription = null,
             tint = iconTint
         )
         title?.let {
-            VSpacer(16.dp)
+            VSpacer(8.dp)
             headline2_leah(text = title, textAlign = TextAlign.Center)
         }
         text?.let {

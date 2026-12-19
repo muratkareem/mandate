@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.Text
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -20,17 +22,18 @@ import io.horizontalsystems.walletkit.core.NavigationType
 import io.horizontalsystems.walletkit.core.stats.StatEvent
 import io.horizontalsystems.walletkit.core.stats.StatPage
 import io.horizontalsystems.walletkit.core.stats.stat
-import io.horizontalsystems.walletkit.modules.evmfee.ButtonsGroupWithShade
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.nav3.HSPage
 import io.horizontalsystems.walletkit.modules.nav3.HSPageSerializer
+import io.horizontalsystems.walletkit.ui.compose.ComposeAppTheme
 import io.horizontalsystems.walletkit.ui.compose.TranslatableString
+import io.horizontalsystems.walletkit.ui.compose.WalletUi
 import io.horizontalsystems.walletkit.ui.compose.components.CellUniversalLawrenceSection
 import io.horizontalsystems.walletkit.ui.compose.components.HsCheckbox
+import io.horizontalsystems.walletkit.ui.compose.components.HsDivider
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
 import io.horizontalsystems.walletkit.ui.compose.components.RowUniversal
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
-import io.horizontalsystems.walletkit.ui.compose.components.subhead2_leah
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import kotlinx.serialization.Serializable
 import io.horizontalsystems.walletkit.uiv3.components.controls.HSButton
@@ -109,7 +112,9 @@ fun TermsScreen(
                     }
 
                     RowUniversal(
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                        modifier = Modifier.padding(horizontal = WalletUi.gutter),
+                        verticalPadding = 12.dp,
+                        verticalAlignment = Alignment.Top,
                         onClick = onClick
                     ) {
                         HsCheckbox(
@@ -119,27 +124,28 @@ fun TermsScreen(
                                 viewModel.onTapTerm(item.termType, checked)
                             },
                         )
-                        Spacer(Modifier.width(16.dp))
-                        subhead2_leah(
-                            text = stringResource(item.termType.description)
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            text = stringResource(item.termType.description),
+                            style = ComposeAppTheme.typography.subheadR,
+                            color = ComposeAppTheme.colors.leah,
                         )
                     }
                 }
 
-                Spacer(Modifier.height(60.dp))
+                Spacer(Modifier.height(12.dp))
             }
 
             if (viewModel.isAcceptButtonVisible) {
-                ButtonsGroupWithShade {
-                    HSButton(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp),
-                        title = stringResource(R.string.Button_Next),
-                        onClick = { viewModel.onAgreeClick() },
-                        enabled = viewModel.buttonEnabled
-                    )
-                }
+                HsDivider()
+                HSButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = WalletUi.gutter, vertical = 12.dp),
+                    title = stringResource(R.string.Button_Next),
+                    onClick = { viewModel.onAgreeClick() },
+                    enabled = viewModel.buttonEnabled,
+                )
             }
         }
     }

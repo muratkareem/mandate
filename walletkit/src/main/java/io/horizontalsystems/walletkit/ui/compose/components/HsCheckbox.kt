@@ -1,7 +1,7 @@
 package io.horizontalsystems.walletkit.ui.compose.components
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.horizontalsystems.walletkit.R
 
@@ -22,11 +23,13 @@ fun HsCheckbox(
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .clickable(
+            .toggleable(
+                value = checked,
+                role = Role.Checkbox,
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = { onCheckedChange?.invoke(!checked) }
+                onValueChange = { onCheckedChange?.invoke(it) }
             )
             .size(24.dp)
     ) {

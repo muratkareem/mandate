@@ -126,7 +126,7 @@ fun AppBar(
     TopAppBar(
         modifier = Modifier
             .windowInsetsPadding(windowInsets)
-            .height(64.dp),
+            .height(56.dp),
         title = title,
         backgroundColor = backgroundColor,
         navigationIcon = navigationIcon?.let {
@@ -212,7 +212,7 @@ fun MenuItemSimple(menuItem: MenuItem) {
             onClick = menuItem.onClick
         ){
             Text(
-                text = menuItem.title.getString().uppercase(),
+                text = menuItem.title.getString(),
                 color = color
             )
         }

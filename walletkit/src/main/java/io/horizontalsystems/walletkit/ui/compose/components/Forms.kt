@@ -53,6 +53,7 @@ import io.horizontalsystems.walletkit.entities.DataState
 import io.horizontalsystems.walletkit.modules.qrscanner.QRScannerActivity
 import io.horizontalsystems.walletkit.ui.compose.ColoredTextStyle
 import io.horizontalsystems.walletkit.ui.compose.ComposeAppTheme
+import io.horizontalsystems.walletkit.ui.compose.WalletUi
 import io.horizontalsystems.walletkit.ui.helpers.TextHelper
 
 @Composable
@@ -81,15 +82,16 @@ fun FormsInput(
     val focusRequester = remember { FocusRequester() }
     val context = LocalContext.current
 
+    var focused by remember { mutableStateOf(false) }
     val borderColor = when (state) {
         is DataState.Error -> {
             if (state.error is FormsInputStateWarning) {
-                ComposeAppTheme.colors.yellow50
+                ComposeAppTheme.colors.jacob
             } else {
-                ComposeAppTheme.colors.red50
+                ComposeAppTheme.colors.lucian
             }
         }
-        else -> ComposeAppTheme.colors.blade
+        else -> if (focused) ComposeAppTheme.colors.jacob else ComposeAppTheme.colors.line
     }
 
     val cautionColor = if (state?.errorOrNull is FormsInputStateWarning) {
@@ -103,8 +105,8 @@ fun FormsInput(
             modifier = Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = 54.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .border(0.5.dp, borderColor, RoundedCornerShape(16.dp))
+                .clip(WalletUi.control)
+                .border(WalletUi.hairline, borderColor, WalletUi.control)
                 .background(ComposeAppTheme.colors.lawrence),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -123,6 +125,7 @@ fun FormsInput(
                 modifier = Modifier
                     .focusRequester(focusRequester)
                     .onFocusChanged {
+                        focused = it.isFocused
                         onChangeFocus?.invoke(it.isFocused)
                     }
                     .padding(horizontal = 16.dp, vertical = 12.dp)

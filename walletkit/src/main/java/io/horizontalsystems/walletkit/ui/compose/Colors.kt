@@ -19,6 +19,8 @@ class Colors(
     andy: Color,
     blade: Color,
     ocean: Color,
+    grey: Color,
+    line: Color,
 ) {
 
     //base colors
@@ -29,7 +31,6 @@ class Colors(
     val black50 = Black50
     val issykBlue = Color(0xFF3372FF)
     val lightGrey = LightGrey
-    val grey = Grey
     val yellow50 = Yellow50
     val yellow20 = Yellow20
     val green20 = Green20
@@ -45,7 +46,14 @@ class Colors(
     val red50 = Red50
     val red20 = Red20
 
+    val actionFill = Color(0xFFF5B83D)
+    val onAction = Color(0xFF161B2A)
+
     //themed colors
+    var grey by mutableStateOf(grey)
+        private set
+    var line by mutableStateOf(line)
+        private set
     var jacob by mutableStateOf(jacob)
         private set
     var remus by mutableStateOf(remus)
@@ -70,6 +78,8 @@ class Colors(
         private set
 
     fun update(other: Colors) {
+        grey = other.grey
+        line = other.line
         jacob = other.jacob
         remus = other.remus
         lucian = other.lucian
@@ -95,5 +105,7 @@ class Colors(
         andy = andy,
         blade = blade,
         ocean = ocean,
+        grey = grey,
+        line = line,
     )
 }

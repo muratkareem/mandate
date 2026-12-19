@@ -4,9 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Button
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
@@ -23,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.ui.compose.ComposeAppTheme
+import io.horizontalsystems.walletkit.ui.compose.WalletUi
 import io.horizontalsystems.walletkit.ui.compose.components.ButtonPrimaryDefaults
 import io.horizontalsystems.walletkit.ui.compose.components.HSpacer
 import io.horizontalsystems.walletkit.uiv3.components.HSPreview
@@ -42,8 +42,8 @@ fun HSButton(
     val buttonProps = getButtonProps(size, style, variant)
 
     Button(
-        modifier = modifier.height(buttonProps.buttonHeight),
-        shape = RoundedCornerShape(28.dp),
+        modifier = modifier.heightIn(min = buttonProps.buttonHeight),
+        shape = WalletUi.control,
         onClick = onClick,
         colors = ButtonPrimaryDefaults.textButtonColors(
             backgroundColor = buttonProps.backgroundColor,
@@ -52,7 +52,7 @@ fun HSButton(
             disabledContentColor = buttonProps.disabledContentColor,
         ),
         enabled = enabled,
-        contentPadding = PaddingValues(horizontal = buttonProps.horizontalPadding),
+        contentPadding = PaddingValues(horizontal = buttonProps.horizontalPadding, vertical = 6.dp),
         elevation = null
     ) {
         icon?.let {
@@ -74,7 +74,7 @@ fun HSButton(
         Text(
             text = title,
             style = buttonProps.textStyle,
-            maxLines = 1,
+            maxLines = if (size == ButtonSize.Medium) 2 else 1,
             overflow = TextOverflow.Ellipsis
         )
     }
@@ -129,7 +129,7 @@ private fun getButtonProps(size: ButtonSize, style: ButtonStyle, variant: Button
 
     when (size) {
         ButtonSize.Medium -> {
-            buttonHeight = 56.dp
+            buttonHeight = 52.dp
             textStyle = ComposeAppTheme.typography.headline2
             horizontalPadding = 16.dp
             iconSize = 24.dp
@@ -153,8 +153,8 @@ private fun getButtonProps(size: ButtonSize, style: ButtonStyle, variant: Button
         ButtonVariant.Primary -> {
             when (style) {
                 ButtonStyle.Solid -> {
-                    backgroundColor = ComposeAppTheme.colors.jacob
-                    contentColor = ComposeAppTheme.colors.lawrence
+                    backgroundColor = ComposeAppTheme.colors.actionFill
+                    contentColor = ComposeAppTheme.colors.onAction
                     disabledBackgroundColor = ComposeAppTheme.colors.blade
                     disabledContentColor = ComposeAppTheme.colors.andy
                 }
@@ -172,8 +172,8 @@ private fun getButtonProps(size: ButtonSize, style: ButtonStyle, variant: Button
                 ButtonStyle.Solid -> {
                     when (size) {
                         ButtonSize.Medium -> {
-                            backgroundColor = ComposeAppTheme.colors.leah
-                            contentColor = ComposeAppTheme.colors.lawrence
+                            backgroundColor = ComposeAppTheme.colors.blade
+                            contentColor = ComposeAppTheme.colors.leah
                             disabledBackgroundColor = ComposeAppTheme.colors.blade
                             disabledContentColor = ComposeAppTheme.colors.andy
                         }

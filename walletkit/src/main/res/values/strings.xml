@@ -2364,7 +2364,7 @@
     <string name="Mandate_Review" translatable="false">Review payment</string>
     <string name="Mandate_HomeHeading" translatable="false">Collective spending approvals</string>
     <string name="Mandate_HomeBody" translatable="false">Verify a signed mandate from your committee and review the Zcash payment it authorizes.</string>
-    <string name="Mandate_Demo" translatable="false">Demo committee · 2 of 3 approvals required</string>
+    <string name="Mandate_Demo" translatable="false">Demo committee · Review only</string>
     <string name="Mandate_ImportHeading" translatable="false">Signed mandate file</string>
     <string name="Mandate_ImportBody" translatable="false">Choose the JSON document exported by your committee. The wallet checks signatures and payment details locally.</string>
     <string name="Mandate_ImportAnother" translatable="false">Import another mandate</string>
@@ -2375,7 +2375,8 @@
     <string name="Mandate_Prepared" translatable="false">Prepared — payment not sent</string>
     <string name="Mandate_Purpose" translatable="false">Purpose</string>
     <string name="Mandate_Approvals" translatable="false">Committee approvals</string>
-    <string name="Mandate_Threshold" translatable="false">%1$d verified · 2 required</string>
+    <string name="Mandate_VerifiedCount" translatable="false">%1$d of %2$d verified</string>
+    <string name="Mandate_Threshold" translatable="false">%1$d required</string>
     <string name="Mandate_Amount" translatable="false">Amount</string>
     <string name="Mandate_Network" translatable="false">Network</string>
     <string name="Mandate_Mainnet" translatable="false">Zcash Mainnet · review only</string>

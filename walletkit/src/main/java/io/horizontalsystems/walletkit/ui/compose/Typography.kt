@@ -39,27 +39,31 @@ class Typography internal constructor(
         title1: TextStyle = TextStyle(
             fontWeight = FontWeight.SemiBold,
             fontSize = 38.sp,
-            letterSpacing = 0.sp,
+            letterSpacing = (-0.9).sp,
+            fontFeatureSettings = "tnum",
         ),
         title2М: TextStyle = TextStyle(
             fontWeight = FontWeight.Medium,
             fontSize = 36.sp,
-            letterSpacing = 0.sp,
+            letterSpacing = (-0.8).sp,
+            fontFeatureSettings = "tnum",
         ),
         title2R: TextStyle = TextStyle(
             fontWeight = FontWeight.Normal,
             fontSize = 32.sp,
-            letterSpacing = 0.sp,
+            letterSpacing = (-0.8).sp,
+            fontFeatureSettings = "tnum",
         ),
         title3: TextStyle = TextStyle(
             fontWeight = FontWeight.SemiBold,
             fontSize = 24.sp,
-            letterSpacing = 0.sp,
+            letterSpacing = (-0.45).sp,
+            lineHeight = 30.sp,
         ),
         headline1: TextStyle = TextStyle(
             fontWeight = FontWeight.SemiBold,
             fontSize = 20.sp,
-            letterSpacing = 0.sp,
+            letterSpacing = (-0.25).sp,
         ),
         headline2: TextStyle = TextStyle(
             fontWeight = FontWeight.SemiBold,
@@ -70,6 +74,7 @@ class Typography internal constructor(
             fontWeight = FontWeight.Medium,
             fontSize = 16.sp,
             letterSpacing = 0.sp,
+            fontFeatureSettings = "tnum",
         ),
         bodyR: TextStyle = TextStyle(
             fontWeight = FontWeight.Normal,

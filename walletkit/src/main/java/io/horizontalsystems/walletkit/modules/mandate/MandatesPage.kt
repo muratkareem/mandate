@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,12 +32,8 @@ import io.horizontalsystems.walletkit.modules.memo.MemoVisibility
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.nav3.HSPage
 import io.horizontalsystems.walletkit.modules.send.address.AddressValidationError
-import io.horizontalsystems.walletkit.ui.compose.components.body_leah
-import io.horizontalsystems.walletkit.ui.compose.components.headline2_leah
-import io.horizontalsystems.walletkit.ui.compose.components.subhead2_leah
-import io.horizontalsystems.walletkit.ui.compose.components.title3_leah
+import io.horizontalsystems.walletkit.ui.compose.WalletUi
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
-import io.horizontalsystems.walletkit.uiv3.components.controls.ButtonVariant
 import io.horizontalsystems.walletkit.uiv3.components.controls.HSButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -46,7 +41,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.io.IOException
-import java.math.BigDecimal
 import java.time.Instant
 
 private const val COMMITTEE_ASSET = "mandate-committee.txt"
@@ -119,22 +113,18 @@ private fun MandatesScreen(onClose: () -> Unit) {
     val scrollState = key(screen) { rememberScrollState() }
     HSScaffold(title = stringResource(title), onBack = ::back) {
         Column(
-            Modifier.fillMaxWidth().verticalScroll(scrollState).padding(24.dp),
+            Modifier.fillMaxWidth().verticalScroll(scrollState).padding(WalletUi.gutter),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             when (screen) {
                 MandateScreen.HOME -> {
-                    headline2_leah(stringResource(R.string.Mandate_HomeHeading))
-                    body_leah(stringResource(R.string.Mandate_HomeBody))
-                    subhead2_leah(stringResource(R.string.Mandate_Demo))
+                    MandateHome()
                     MandateButton(R.string.Mandate_Import) { screen = MandateScreen.IMPORT }
                 }
                 MandateScreen.IMPORT -> {
-                    headline2_leah(stringResource(R.string.Mandate_ImportHeading))
-                    body_leah(stringResource(R.string.Mandate_ImportBody))
+                    MandateImport()
                     HSButton(
                         modifier = Modifier.fillMaxWidth(),
-                        variant = ButtonVariant.Secondary,
                         title = stringResource(if (checking) R.string.Mandate_Checking else R.string.Mandate_Choose),
                         loadingIndicator = checking,
                         enabled = !checking,
@@ -143,13 +133,7 @@ private fun MandatesScreen(onClose: () -> Unit) {
                 }
                 MandateScreen.RESULT -> when (val result = preparation) {
                     is MandatePreparation.Ready -> {
-                        headline2_leah(stringResource(R.string.Mandate_Verified))
-                        MandateField(R.string.Mandate_Purpose, result.review.payment.purpose)
-                        MandateField(
-                            R.string.Mandate_Approvals,
-                            stringResource(R.string.Mandate_Threshold, result.review.approvalCount),
-                        )
-                        body_leah(result.review.approvers)
+                        MandateVerified(result.review)
                         MandateButton(R.string.Mandate_Review) {
                             if (Instant.now().epochSecond >= result.review.payment.expiresAt) {
                                 preparation = MandatePreparation.Failed(MandateError.EXPIRED)
@@ -159,32 +143,14 @@ private fun MandatesScreen(onClose: () -> Unit) {
                         }
                     }
                     is MandatePreparation.Failed -> {
-                        headline2_leah(stringResource(R.string.Mandate_Rejected))
-                        body_leah(stringResource(result.error.messageId()))
+                        MandateRejected(result.error.messageId())
                         MandateButton(R.string.Mandate_ImportAnother) { screen = MandateScreen.IMPORT }
                     }
                     null -> Unit
                 }
                 MandateScreen.REVIEW -> {
                     val review = (preparation as? MandatePreparation.Ready)?.review ?: return@Column
-                    val payment = review.payment
-                    headline2_leah(stringResource(R.string.Mandate_Prepared))
-                    SelectionContainer {
-                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                subhead2_leah(stringResource(R.string.Mandate_Amount))
-                                val amount = BigDecimal.valueOf(payment.amountZatoshi, 8).stripTrailingZeros().toPlainString()
-                                title3_leah("$amount ZEC")
-                            }
-                            MandateField(R.string.Mandate_Network, stringResource(R.string.Mandate_Mainnet))
-                            MandateField(R.string.Mandate_Purpose, payment.purpose)
-                            MandateField(R.string.Mandate_Recipient, payment.recipient)
-                            if (payment.memo.isNotEmpty()) MandateField(R.string.Mandate_Memo, payment.memo)
-                            MandateField(R.string.Mandate_Approvals, review.approvers)
-                            MandateField(R.string.Mandate_Expires, Instant.ofEpochSecond(payment.expiresAt).toString())
-                            MandateField(R.string.Mandate_Reference, payment.id)
-                        }
-                    }
+                    MandatePrepared(review)
                     MandateButton(R.string.Button_Done, onClose)
                 }
             }
@@ -196,18 +162,9 @@ private fun MandatesScreen(onClose: () -> Unit) {
 private fun MandateButton(label: Int, onClick: () -> Unit) {
     HSButton(
         modifier = Modifier.fillMaxWidth(),
-        variant = ButtonVariant.Secondary,
         title = stringResource(label),
         onClick = onClick,
     )
-}
-
-@Composable
-private fun MandateField(label: Int, value: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        subhead2_leah(stringResource(label))
-        body_leah(value)
-    }
 }
 
 private fun ContentResolver.readMandate(uri: Uri): String? = try {

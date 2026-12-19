@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
@@ -30,6 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.ui.compose.ComposeAppTheme
+import io.horizontalsystems.walletkit.ui.compose.WalletUi
 import io.horizontalsystems.walletkit.ui.compose.components.subhead_grey
 import io.horizontalsystems.walletkit.uiv3.components.AlertCard
 import io.horizontalsystems.walletkit.uiv3.components.AlertFormat
@@ -63,6 +63,8 @@ fun BottomSheet(
             isAppearanceLightStatusBars = false,
             isAppearanceLightNavigationBars = false
         ),
+        shape = WalletUi.panel,
+        containerColor = ComposeAppTheme.colors.lawrence,
         dragHandle = { }
     ) {
         BottomSheetHeaderV3(
@@ -86,7 +88,7 @@ fun BottomSheet(
             Column(
                 modifier = Modifier
                     .padding(vertical = 8.dp, horizontal = 16.dp)
-                    .border(1.dp, ComposeAppTheme.colors.blade, RoundedCornerShape(16.dp))
+                    .border(WalletUi.hairline, ComposeAppTheme.colors.line, WalletUi.panel)
                     .padding(vertical = 8.dp)
             ) {
                 cellsGroupSlot()

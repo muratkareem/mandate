@@ -326,13 +326,13 @@ fun ScreenMessageWithAction(
         verticalArrangement = Arrangement.Center
     ) {
         Box(
-            modifier = Modifier.size(104.dp),
+            modifier = Modifier.size(48.dp),
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                modifier = Modifier.size(72.dp),
+                modifier = Modifier.size(36.dp),
                 painter = painterResource(icon),
-                contentDescription = text,
+                contentDescription = null,
                 tint = ComposeAppTheme.colors.grey
             )
         }

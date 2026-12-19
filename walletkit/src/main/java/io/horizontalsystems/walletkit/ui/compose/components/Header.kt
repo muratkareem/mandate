@@ -1,7 +1,6 @@
 package io.horizontalsystems.walletkit.ui.compose.components
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -135,11 +134,12 @@ fun PremiumHeader(
             .height(44.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Image(
+        Icon(
             modifier = Modifier
                 .padding(end = 10.dp)
                 .size(16.dp),
-            painter = painterResource(R.drawable.premium_filled_24_gradient),
+            painter = painterResource(R.drawable.premium_24),
+            tint = ComposeAppTheme.colors.jacob,
             contentDescription = null,
         )
         subhead1_jacob(
