@@ -73,3 +73,9 @@ curl -fLsS "https://github.com/$repo/releases/download/$tag/Mandate-0.53.4-sanit
 ```
 
 Then verify the README and release while signed out, post the ≤3-minute video to the event Telegram Submission topic, copy its public post URL and enter the same repo URL, full commit and video URL in both official forms. Keep both acknowledgements. [Event](https://buildz.cash/) · [Form](https://buildz.cash/submit). Deadline: **December 20, 2026 23:59 UTC+5**.
+
+## Temporary AVD verification attempt
+
+Created `mandate-release-test` using the existing Android 36 Google APIs ARM64 system image and launched with `-no-snapshot-load`. Its actual serial is `emulator-5556`. Android reported `RUNNING_UNLOCKED`. The existing sanitized APK installed successfully. A local test screen lock was configured for the wallet's required KeyStore check, and the app reached intro and Security Terms.
+
+The remaining runtime gate is incomplete. Consent interactions did not advance beyond Security Terms during this attempt. The three Mandate fixtures and ordinary Send ZEC have not yet been verified on this AVD. The publication verdict remains **No-Go**. No application source or APK changed.
