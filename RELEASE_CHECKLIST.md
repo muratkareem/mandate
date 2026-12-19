@@ -13,7 +13,7 @@
 ## Local verification
 
 - Exact build: `./gradlew :walletkit:testDebugUnitTest --tests '*Mandate*' :walletkit-chain-zcash:testDebugUnitTest :app:assembleBaseDebug --console=plain` with JDK 17 and the Android SDK specified in [BUILD.md](BUILD.md). The selected test tasks contain **15 Mandate** and **89 Zcash** tests.
-- Initial sanitized APK installed only after uninstalling the previous test-signed app on the **empty test emulator**; Android correctly rejected an in-place upgrade due to changed debug signing identity. Initial launch exposed Solana's dependence on a nonempty key. The optional plugin registration was then guarded. The guarded APK reached the intro in the previous session. A fresh offline run with `--rerun-tasks` executed all 424 tasks and passed 15 Mandate and 89 Zcash tests with zero failures, errors or skips. Android installed the final APK. The restored AVD reported `RUNNING_LOCKED`, so the final APK still needs a complete native smoke test after the AVD is unlocked.
+- Initial sanitized APK installed only after uninstalling the previous test-signed app on the **empty test emulator**; Android correctly rejected an in-place upgrade due to changed debug signing identity. Initial launch exposed Solana's dependence on a nonempty key. The optional plugin registration was then guarded. The guarded APK reached the intro in the previous session. A fresh offline run with `--rerun-tasks` executed all 424 tasks and passed 15 Mandate and 89 Zcash tests with zero failures, errors or skips. Android installed the final APK. The final native smoke test ran on the separate `mandate-release-test` AVD.
 - Before commit, repeat a credential-value scan on intended Git files and APK; inspect source history, public docs, release assets, private key markers, and absolute local paths. Record the final binary SHA-256 only after the APK is finalized.
 
 ## Release package
@@ -22,12 +22,12 @@ Use `Mandate-0.53.4-sanitized-debug.apk` as a **debug** APK for an empty test wa
 
 ## Publication checklist
 
-**No-Go pending final emulator verification.** Finish onboarding and demonstrate all three fixtures on the final APK before publishing.
+**Go for the verified release candidate.** Remote publication requires explicit approval.
 
 - [x] Replacement APK builds and all 104 selected tests pass.
-- [ ] Replacement APK installs, onboards, and opens Settings → Mandates on the empty emulator.
-- [ ] Valid 2-of-3 approval, 0.125 ZEC review, tampered amount rejection and invalid recipient rejection are observed.
-- [ ] “Prepared — payment not sent” and ordinary Send ZEC accessibility are observed; no transaction is sent.
+- [x] Replacement APK installs, onboards, and opens Settings → Mandates on the empty emulator.
+- [x] Valid 2-of-3 approval, 0.125 ZEC review, tampered amount rejection and invalid recipient rejection are observed.
+- [x] “Prepared — payment not sent” and ordinary Send ZEC accessibility are observed; no transaction is sent.
 - [x] Targeted scan found zero matches for 24 inherited values, the development machine path, and PEM key bodies in indexed source, candidate APK and ZIP. Package inputs are allowlisted. APK DEX contains three standalone PEM header strings without key bodies.
 - [x] Repository-local identity uses Muhammedkarim Murat and the approved GitHub noreply address. Obtain the full submission hash with `git rev-parse HEAD`.
 - [x] Local candidate package and checksum generated. APK SHA-256: `4d8362132cb61ca9860a6b97bba298bb8848581e1a33d28709cce4ddc8a28da3`.
@@ -74,8 +74,15 @@ curl -fLsS "https://github.com/$repo/releases/download/$tag/Mandate-0.53.4-sanit
 
 Then verify the README and release while signed out, post the ≤3-minute video to the event Telegram Submission topic, copy its public post URL and enter the same repo URL, full commit and video URL in both official forms. Keep both acknowledgements. [Event](https://buildz.cash/) · [Form](https://buildz.cash/submit). Deadline: **December 20, 2026 23:59 UTC+5**.
 
-## Temporary AVD verification attempt
+## Final runtime verification
 
-Created `mandate-release-test` using the existing Android 36 Google APIs ARM64 system image and launched with `-no-snapshot-load`. Its actual serial is `emulator-5556`. Android reported `RUNNING_UNLOCKED`. The existing sanitized APK installed successfully. A local test screen lock was configured for the wallet's required KeyStore check, and the app reached intro and Security Terms.
+The Android 36 Google APIs ARM64 AVD `mandate-release-test` ran as `emulator-5556`, with user 0 in `RUNNING_UNLOCKED`. The installed APK SHA-256 matched the packaged APK. A fresh empty Standard wallet completed onboarding and enabled ZEC.
 
-The remaining runtime gate is incomplete. Consent interactions did not advance beyond Security Terms during this attempt. The three Mandate fixtures and ordinary Send ZEC have not yet been verified on this AVD. The publication verdict remains **No-Go**. No application source or APK changed.
+Security Terms contains nine required consents. The initial viewport showed three. Selecting the remaining consents by scrolling made Next active and opened New Wallet.
+
+- Settings → Mandates accepted two distinct approvals (`reviewer-a`, `reviewer-c`) for **0.125 ZEC**. The review displayed **Prepared — payment not sent**.
+- The modified amount was rejected because the signature did not match.
+- The signed fixture with an invalid recipient was rejected by Zcash address validation.
+- The ordinary Send ZEC screen opened and displayed **Available: 0 ZEC**. No transaction was submitted.
+
+[Final runtime screenshots](docs/mandate/screenshots/release/)

@@ -53,7 +53,7 @@ Kotlin and Compose provide the native flow. A local Python/OpenSSL tool creates 
 
 The threshold is a governance policy inside Mandate. A wallet key holder can spend outside the feature. Repeated review is allowed within the approval window. There is no execution or replay ledger. The current application uses Mainnet validation. Testnet execution and production committee key custody are future work.
 
-The frozen implementation is `1ca5b388d19aa4ac722131bfe7e3757324832c9c`. The sanitized build passed 15 Mandate and 89 Zcash tests. Full manual verification of the final APK is pending. See [audit evidence](AUDIT.md) and [release verification](RELEASE_CHECKLIST.md).
+The frozen implementation is `1ca5b388d19aa4ac722131bfe7e3757324832c9c`. The sanitized build passed 15 Mandate and 89 Zcash tests. The final APK passed the runtime checks on Android 36 ARM64, including both rejection cases and access to ordinary Send ZEC. See [audit evidence](AUDIT.md) and [release verification](RELEASE_CHECKLIST.md).
 
 ## Attribution
 
