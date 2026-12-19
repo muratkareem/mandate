@@ -1,0 +1,26 @@
+{
+  "payload": {
+    "schema": 1,
+    "id": "d02815fc3c6a4ab191ad0652d41f69e2",
+    "committee": "demo-b4d485deca97a5345c52ea93",
+    "purpose": "Validate recipient rejection",
+    "asset": "ZEC",
+    "network": "mainnet",
+    "recipient": "not-a-zcash-address",
+    "amountZatoshi": 12500000,
+    "memo": "",
+    "issuedAt": 1797709538,
+    "expiresAt": 1798314338,
+    "mode": "review-only"
+  },
+  "approvals": [
+    {
+      "signer": "reviewer-a",
+      "signature": "a1oJnekkgIFDoYRo6cXbAm1KC4-g9zDNTIokHP_eMspp5b-U-dlXBP1qcTlGh9fXdVMcdnIPpb2oGFULaWMUDQ"
+    },
+    {
+      "signer": "reviewer-c",
+      "signature": "hBkj3eKr-ttLVCN5_FnhZDwftZUbJxTDcuX_WZjCtpRI_ZJcd3m0yjR-C7D4z80nvZRIWc5BdmoHJv_fMfnNAw"
+    }
+  ]
+}
