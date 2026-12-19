@@ -1,12 +1,12 @@
 # Mandate
 
-**Collective decisions. Verified execution. Private payments.**
+**Committee approvals and review-only Zcash payments.**
 
 A community treasury can agree to pay for a workshop in a group chat. When the treasurer opens the wallet, they still need to know whether the recipient, amount and memo match that decision. Mandate brings the signed decision into Unstoppable Wallet as a reviewable Zcash payment.
 
 The intended workflow ends with a private Zcash payment. This MVP stops at validated preparation and displays **Prepared — payment not sent**.
 
-<img src="docs/mandate/screenshots/light-03-verified.png" alt="Two committee approvals verified in Unstoppable" width="245"> <img src="docs/mandate/screenshots/dark-04-review.png" alt="Zcash payment review with exact amount and review-only status" width="245"> <img src="docs/mandate/screenshots/light-06-tampered.png" alt="Mandate rejected after its signed amount was changed" width="245">
+<img src="docs/mandate/screenshots/phase11/after-verified.png" alt="Two committee approvals verified in Unstoppable" width="245"> <img src="docs/mandate/screenshots/phase11/after-prepared.png" alt="Zcash payment review with exact amount and review-only status" width="245"> <img src="docs/mandate/screenshots/phase11/after-rejected.png" alt="Mandate rejected after its signed amount was changed" width="245">
 
 **Category:** Governance & Coordination
 **Challenge:** Unstoppable Wallet
@@ -22,12 +22,12 @@ Mandate uses Unstoppable's Zcash plugin to validate the recipient against the ac
 
 ## Install the demo APK
 
-Download the **debug APK** together with `SHA256SUMS` and the matching fixtures from the release bundle. [Release details and checksum](RELEASE_CHECKLIST.md).
+Download the **debug APK** and `SHA256SUMS` from the [Phase 11 release](https://github.com/muratkareem/mandate-public/releases/tag/phase11-visual). The [public demo fixtures](docs/mandate/fixtures/) are checked into this repository. [Build and verification evidence](docs/mandate/PHASE11_VISUAL_RELEASE.md).
 
 ```sh
 shasum -a 256 -c SHA256SUMS
 adb devices -l
-adb install -r Mandate-0.53.4-debug.apk
+adb install -r Mandate-0.53.4-phase11-visual-debug.apk
 adb shell am start -W -n io.horizontalsystems.bankwallet.dev/io.horizontalsystems.bankwallet.dev.MainLauncherAlias
 ```
 
@@ -53,7 +53,7 @@ Kotlin and Compose provide the native flow. A local Python/OpenSSL tool creates 
 
 The threshold is a governance policy inside Mandate. A wallet key holder can spend outside the feature. Repeated review is allowed within the approval window. There is no execution or replay ledger. The current application uses Mainnet validation. Testnet execution and production committee key custody are future work.
 
-The frozen implementation is `1ca5b388d19aa4ac722131bfe7e3757324832c9c`. The sanitized build passed 15 Mandate and 89 Zcash tests. The final APK passed the runtime checks on Android 36 ARM64, including both rejection cases and access to ordinary Send ZEC. See [audit evidence](AUDIT.md) and [release verification](RELEASE_CHECKLIST.md).
+The frozen implementation is `1ca5b388d19aa4ac722131bfe7e3757324832c9c`. The sanitized build passed 15 Mandate and 89 Zcash tests. The final APK passed the runtime checks on Android 36 ARM64, including both rejection cases and access to ordinary Send ZEC. See [audit evidence](AUDIT.md) and [Phase 11 release verification](docs/mandate/PHASE11_VISUAL_RELEASE.md).
 
 ## Attribution
 
