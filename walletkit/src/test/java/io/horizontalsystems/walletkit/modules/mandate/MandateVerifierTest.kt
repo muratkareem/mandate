@@ -44,6 +44,23 @@ class MandateVerifierTest {
     }
 
     @Test
+    fun draftRechecksWindowNetworkAndRecipient() = runBlocking {
+        var time = now
+        assertEquals(null, payload.checkDraft({ time }) { recipient, memo ->
+            assertEquals(payload.recipient, recipient)
+            assertEquals(payload.memo, memo)
+            null
+        })
+        assertEquals(MandateError.NETWORK, payload.copy(network = "testnet").checkDraft({ time }) { _, _ -> error("wrong network") })
+        assertEquals(MandateError.RECIPIENT, payload.checkDraft({ time }) { _, _ -> MandateError.RECIPIENT })
+        assertEquals(MandateError.EXPIRED, payload.checkDraft({ time }) { _, _ ->
+            time = Instant.ofEpochSecond(payload.expiresAt)
+            null
+        })
+        assertEquals(MandateError.EXPIRED, payload.checkDraft({ time }) { _, _ -> error("expired") })
+    }
+
+    @Test
     fun validIndependentApprovalsProduceExactPayment() {
         val result = verifier.verify(json(payload), now) as MandateResult.Verified
         assertEquals(payload, result.payload)

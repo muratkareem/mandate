@@ -35,3 +35,13 @@ internal sealed interface MandatePreparation {
     data class Ready(val review: MandatePaymentReview) : MandatePreparation
     data class Failed(val error: MandateError) : MandatePreparation
 }
+
+internal suspend fun MandatePayload.checkDraft(
+    clock: () -> Instant,
+    validate: suspend (String, String) -> MandateError?,
+): MandateError? {
+    if (network != "mainnet" || asset != "ZEC" || mode != "review-only") return MandateError.NETWORK
+    if (clock().epochSecond !in issuedAt until expiresAt) return MandateError.EXPIRED
+    validate(recipient, memo)?.let { return it }
+    return if (clock().epochSecond in issuedAt until expiresAt) null else MandateError.EXPIRED
+}

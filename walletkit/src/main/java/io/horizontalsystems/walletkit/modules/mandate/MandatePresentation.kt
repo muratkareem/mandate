@@ -150,6 +150,7 @@ internal fun MandatePrepared(review: MandatePaymentReview) {
             MandateField(R.string.Mandate_Expires, mandateExpiry.format(Instant.ofEpochSecond(payment.expiresAt)))
             HsDivider()
             Committee(review, Modifier.padding(top = 8.dp))
+            MandateField(R.string.Mandate_CommitteeId, payment.committee, identifier.copy(fontSize = 14.sp))
             MandateField(R.string.Mandate_Reference, payment.id, identifier.copy(fontSize = 14.sp))
         }
     }
@@ -290,4 +291,14 @@ private fun MandateField(
         Text(stringResource(label), color = colors.grey, style = type.subhead)
         Text(value, color = colors.leah, style = style)
     }
+}
+
+@Composable
+internal fun DraftNotice() {
+    Text(
+        text = stringResource(R.string.Mandate_DraftNotice),
+        modifier = Modifier.padding(top = WalletUi.sectionSpace),
+        style = ComposeAppTheme.typography.subhead,
+        color = ComposeAppTheme.colors.grey,
+    )
 }

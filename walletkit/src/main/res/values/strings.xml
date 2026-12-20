@@ -2360,6 +2360,9 @@
     <string name="SwapInfo_CopyRawData">Copy Raw Data</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Sapling addresses no longer accept new funds. Ask the recipient for a Unified Address.</string>
     <!-- Local hackathon demo UI -->
+    <string name="Mandate_CommitteeId" translatable="false">Committee ID</string>
+    <string name="Mandate_Draft" translatable="false">Open editable ZEC draft</string>
+    <string name="Mandate_DraftNotice" translatable="false">Send opens a separate draft. Approvals apply only to the original mandate. Check all details again before confirming.</string>
     <string name="Mandate_Title" translatable="false">Mandates</string>
     <string name="Mandate_Import" translatable="false">Import mandate</string>
     <string name="Mandate_Verification" translatable="false">Verification</string>

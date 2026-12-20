@@ -24,6 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
 import io.horizontalsystems.marketkit.models.BlockchainType
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.App
@@ -31,6 +35,9 @@ import io.horizontalsystems.walletkit.core.IAdapter
 import io.horizontalsystems.walletkit.core.chain.ChainRegistry
 import io.horizontalsystems.walletkit.core.chain.SendMemoSupport
 import io.horizontalsystems.walletkit.entities.Address
+import io.horizontalsystems.walletkit.modules.send.v2.SendRecipientPage
+import io.horizontalsystems.walletkit.uiv3.components.controls.ButtonVariant
+import java.math.BigDecimal
 import io.horizontalsystems.walletkit.modules.memo.MemoVisibility
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.nav3.HSPage
@@ -52,20 +59,28 @@ private const val COMMITTEE_ASSET = "mandate-committee.txt"
 data object MandatesPage : HSPage() {
     @Composable
     override fun GetContent(navigation: HSNavigation) {
-        MandatesScreen { navigation.removeLastOrNull() }
+        MandatesScreen(navigation) { navigation.removeLastOrNull() }
     }
 }
 
-private enum class MandateScreen {
+internal enum class MandateScreen {
     HOME, IMPORT, RESULT, REVIEW,
 }
 
+// Navigation-entry scoped. Keep review data in memory only, never in saved state.
+internal class MandateReviewState : ViewModel() {
+    internal val preparation = mutableStateOf<MandatePreparation?>(null)
+    internal val screen = mutableStateOf(MandateScreen.HOME)
+}
+
 @Composable
-private fun MandatesScreen(onClose: () -> Unit) {
+private fun MandatesScreen(navigation: HSNavigation, onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var screen by remember { mutableStateOf(MandateScreen.HOME) }
-    var preparation by remember { mutableStateOf<MandatePreparation?>(null) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val state = viewModel<MandateReviewState>()
+    var screen by state.screen
+    var preparation by state.preparation
     var checking by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null && !checking) {
@@ -158,7 +173,56 @@ private fun MandatesScreen(onClose: () -> Unit) {
                 MandateScreen.REVIEW -> {
                     val review = (preparation as? MandatePreparation.Ready)?.review ?: return@Column
                     MandatePrepared(review)
-                    MandateButton(R.string.Button_Done, onClose)
+                    val payment = review.payment
+                    // Native Send drops whitespace-only memos. Never silently change signed text.
+                    if (payment.memo.isEmpty() || payment.memo.isNotBlank()) {
+                        DraftNotice()
+                        HSButton(
+                            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                            title = stringResource(R.string.Mandate_Draft),
+                            enabled = !checking,
+                            loadingIndicator = checking,
+                            onClick = {
+                                if (checking) return@HSButton
+                                checking = true
+                                scope.launch {
+                                    try {
+                                        val wallet = activeZcashWallet()
+                                        val error = payment.checkDraft(Instant::now) { address, memo ->
+                                            withContext(Dispatchers.IO) { validateZcash(address, memo) }
+                                        }
+                                        // Don't queue a validated draft behind a lock screen or another destination.
+                                        if (App.lockGate.isLocked || navigation.lastOrNull() != MandatesPage ||
+                                            lifecycle.currentState != Lifecycle.State.RESUMED
+                                        ) return@launch
+                                        if (error != null || wallet == null || wallet != activeZcashWallet()) {
+                                            preparation = MandatePreparation.Failed(error ?: MandateError.UNAVAILABLE)
+                                            screen = MandateScreen.RESULT
+                                        } else {
+                                            navigation.slideFromRight(
+                                                SendRecipientPage(
+                                                    wallet = wallet,
+                                                    address = payment.recipient,
+                                                    amount = BigDecimal.valueOf(payment.amountZatoshi, 8),
+                                                    memo = payment.memo,
+                                                    sendEntryPointDestId = SendRecipientPage::class,
+                                                )
+                                            )
+                                        }
+                                    } finally {
+                                        checking = false
+                                    }
+                                }
+                            }
+                        )
+                    }
+                    HSButton(
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                        title = stringResource(R.string.Button_Done),
+                        variant = ButtonVariant.Secondary,
+                        enabled = !checking,
+                        onClick = onClose,
+                    )
                 }
             }
         }
@@ -192,10 +256,12 @@ private fun ContentResolver.readMandate(uri: Uri): String? = try {
     null
 }
 
+private fun activeZcashWallet() =
+    App.walletManager.activeWallets.firstOrNull { it.token.blockchainType == BlockchainType.Zcash }
+
 private suspend fun validateZcash(recipient: String, memo: String): MandateError? {
     val chain = BlockchainType.Zcash
-    val wallet = App.walletManager.activeWallets.firstOrNull { it.token.blockchainType == chain }
-        ?: return MandateError.UNAVAILABLE
+    val wallet = activeZcashWallet() ?: return MandateError.UNAVAILABLE
     if (App.adapterManager.getAdapterForWallet<IAdapter>(wallet) == null) return MandateError.UNAVAILABLE
     val token = wallet.token
     val plugin = ChainRegistry[chain] ?: return MandateError.UNAVAILABLE
