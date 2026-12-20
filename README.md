@@ -7,10 +7,10 @@ Community treasuries need to carry a grant decision from committee review into a
 **Team Anteiku** · Zcash Build Weekend 2026
 Governance & Coordination · Unstoppable Open-Source Challenge
 
-**[Download Android APK](https://github.com/muratkareem/mandate/releases/download/hackathon-governance-v2/Mandate-phase13-fbc4c31-debug.apk)** · **[Demo files](https://github.com/muratkareem/mandate/releases/download/hackathon-governance-v2/Mandate-examples.zip)** · **[Quick start](#quick-start)**
-[Architecture](#architecture) · [Security model](#security-model) · [Latest release](https://github.com/muratkareem/mandate/releases/tag/hackathon-governance-v2)
+**[Download Android APK](https://github.com/muratkareem/mandate/releases/download/mandate-launcher-final-v3/Mandate-android-debug.apk)** · **[Demo files](https://github.com/muratkareem/mandate/releases/download/mandate-launcher-final-v3/Mandate-examples.zip)** · **[Quick start](#quick-start)**
+[Architecture](#architecture) · [Security model](#security-model) · [Latest release](https://github.com/muratkareem/mandate/https://github.com/muratkareem/mandate/releases/tag/mandate-launcher-final-v3)
 
-**2-of-3 committee approval** · **139 automated checks passed**
+**2-of-3 committee approval** · **129 JVM and CLI checks passed**
 Native Kotlin and Compose integration · SDK-backed shielded receiver checks · Independent Python/OpenSSL verifier
 
 > **Mainnet demo.** Native proposal creation, approval, Zcash receiver validation and payment preparation. The zero-balance demo leaves the payment unsent. **Historical Testnet experiment.** Separate SDK wallets observed a 0.05 TAZ payment. The fresh viewing-key scan is blocked by missing viewing material. Exact output address evidence is insufficient and settlement correspondence remains partial. [Phase 13 evidence and limits](docs/mandate/PHASE13.md)
@@ -39,7 +39,7 @@ Anteiku added committee signing and verification tools, the Android review scree
 
 ## Quick start
 
-1. Download the [debug APK](https://github.com/muratkareem/mandate/releases/download/hackathon-governance-v2/Mandate-phase13-fbc4c31-debug.apk), [SHA256SUMS](https://github.com/muratkareem/mandate/releases/download/hackathon-governance-v2/SHA256SUMS) and [demo ZIP](https://github.com/muratkareem/mandate/releases/download/hackathon-governance-v2/Mandate-examples.zip) to the same folder. Use a separate empty Android 9+ test device or compatible emulator with a system PIN. Android 36 ARM64 was verified.
+1. Download the [debug APK](https://github.com/muratkareem/mandate/releases/download/mandate-launcher-final-v3/Mandate-android-debug.apk), [SHA256SUMS](https://github.com/muratkareem/mandate/releases/download/mandate-launcher-final-v3/SHA256SUMS) and [demo ZIP](https://github.com/muratkareem/mandate/releases/download/mandate-launcher-final-v3/Mandate-examples.zip) to the same folder. Use a separate empty Android 9+ test device or compatible emulator with a system PIN. Android 36 ARM64 was verified.
 2. With one test device connected and Android platform-tools installed, run the commands below. Open the app, complete onboarding and security terms if you agree, then create an empty Standard wallet. Enable ZEC and wait for its adapter to start.
 3. Open **Settings → Mandates → Import mandate → Choose mandate file → Downloads → Mandate2026**. If Android Files has yet to index the folder, copy the extracted JSONs through Files.
 4. Import `mandate-approved.json`. Expect **0.125 ZEC**, reviewer-a and reviewer-c verified, and reviewer-b unsigned. Open **Review payment** to see the full recipient, memo, expiry and **Prepared — payment not sent**.
@@ -48,7 +48,7 @@ Anteiku added committee signing and verification tools, the Android review scree
 
 ```sh
 shasum -a 256 -c SHA256SUMS
-adb install -r Mandate-phase13-fbc4c31-debug.apk
+adb install -r Mandate-android-debug.apk
 unzip Mandate-examples.zip
 adb push Mandate2026 /sdcard/Download/
 ```
@@ -94,14 +94,14 @@ flowchart TD
 
 | Check | Evidence |
 | --- | --- |
-| Automated tests | 34 Mandate JVM · 89 Zcash JVM · 6 Python CLI · 10 Android instrumentation |
+| Automated tests | 34 Mandate JVM · 89 Zcash JVM · 6 Python CLI. Instrumentation compiled but was not run during this release session. |
 | Android runtime | Clean onboarding, native proposal and signing, independent CLI co-signing, merge, receipt export and verification, four rejection cases, restart and Send |
-| APK source | [`fbc4c319491687845e9da2d378ff8932ec3de1be`](https://github.com/muratkareem/mandate/commit/fbc4c319491687845e9da2d378ff8932ec3de1be) at `hackathon-governance-v2` |
-| APK SHA-256 | `7389b9d5aa9b3c25c65b1a54ac9b6b95f6c19e7cf061c3b293097f5596cabfc8` |
+| APK source | [`59146207aabb9a1e83f2b7e69b47c15517d4cfa3`](https://github.com/muratkareem/mandate/commit/59146207aabb9a1e83f2b7e69b47c15517d4cfa3) at `mandate-launcher-final-v3` |
+| APK SHA-256 | `7b48ed07de3dd62cde3aa2164d69121bf97d418cadbe4761fd3ded0db6ee0997` |
 
-**Use the APK source commit for both entries.** The verified tag identifies the version judges should review. Later README and visual updates on `main` are presentation work.
+**Use the APK source commit for both entries.** The verified tag identifies the version judges should review. The final launcher icon is included in the tagged APK source.
 
-[Verification report](https://github.com/muratkareem/mandate/releases/download/hackathon-governance-v2/VERIFICATION.md) · [Stable fallback](https://github.com/muratkareem/mandate/releases/tag/hackathon-final-v1) · [Build](BUILD.md) · [Demo](DEMO.md) · [Submission](SUBMISSION.md) · [Brand assets](docs/mandate/brand)
+[Verification report](https://github.com/muratkareem/mandate/releases/download/mandate-launcher-final-v3/VERIFICATION.md) · [Stable fallback](https://github.com/muratkareem/mandate/releases/tag/hackathon-final-v1) · [Build](BUILD.md) · [Demo](DEMO.md) · [Submission](SUBMISSION.md) · [Brand assets](docs/mandate/brand)
 
 ## Team and provenance
 

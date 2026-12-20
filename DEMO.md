@@ -1,17 +1,17 @@
 # Mandate · 2:55 demo
 
-Use the [release APK and examples](https://github.com/muratkareem/mandate/releases/tag/hackathon-governance-v2). Record on the verified Android emulator or follow the [clean-device quick start](README.md#quick-start). Enable ZEC in an empty Standard wallet. Do a dry run with the demo documents before recording.
+Use the [release APK and examples](https://github.com/muratkareem/mandate/releases/tag/mandate-launcher-final-v3). Record on the verified Android emulator or follow the [clean-device quick start](README.md#quick-start). Enable ZEC in an empty Standard wallet. Do a dry run with the demo documents before recording.
 
 ## Prepare the files and screens
 
 - **Mainnet demo.** Use `Mandate2026/mandate-approved.json` and `mandate-tampered.json` under the bundled demo committee. The approved fixture is 0.125 ZEC and expires on 19 January 2027 at 10:46 UTC.
-- **Native signing sequence.** For the reproduced Android/CLI quorum, the dedicated emulator has the device approval key and the explicitly trusted policy from `NativeQuorum/native-quorum-policy.txt`. Reimport `native-quorum-draft.json`, approve as reviewer-a, then merge `native-quorum-reviewer-b.json`. For the tamper segment, import `native-quorum-tampered.json` under the same policy. These short-lived examples expire 24 hours from creation. After expiry, recreate the demonstration using the [Phase 13 provisioning steps](docs/mandate/PHASE13.md#reproduce-phase-13). On another device you can import the public policy and replay the merged example within its validity window. An exported public policy does not transfer signing authority.
+- **Native signing sequence.** The ZIP includes the public 2-of-3 Android/CLI signed example and a tampered variant for CLI verification. The example expires 24 hours after it was created. The application APK was runtime-tested earlier with equivalent flows. Runtime instrumentation was not repeated for this release.
 - **Testnet evidence.** Open `TestnetEvidence/execution.json` beside the release verification report. Highlight TXID, height and amount. The source is the historical isolated SDK run. The public files contain no viewing material.
-- **CLI.** From the repository, run the command below with paths adjusted to the extracted bundle. Open its output beside the Android preparation receipt.
+- **CLI.** Extract the release examples ZIP into `/tmp/mandate-examples`, then run the command from the repository root. Open its output beside the Android preparation receipt.
 
 ```sh
-python3 tools/mandate.py --policy NativeQuorum/native-quorum-policy.txt \
-  verify-preparation NativeQuorum/native-quorum-android.json NativeQuorum/native-quorum-preparation.json
+python3 tools/mandate.py --policy /tmp/mandate-examples/NativeQuorum/native-quorum-policy.txt \
+  verify-preparation /tmp/mandate-examples/NativeQuorum/native-quorum-android.json /tmp/mandate-examples/NativeQuorum/native-quorum-preparation.json
 ```
 
 ## Screen sequence and English voice-over
@@ -37,4 +37,4 @@ Create a ZEC grant inside Unstoppable Wallet, merge two committee approvals and 
 
 Video: [attach the recording or insert the published video URL]
 GitHub: https://github.com/muratkareem/mandate
-APK and evidence: https://github.com/muratkareem/mandate/releases/tag/hackathon-governance-v2
+APK and evidence: https://github.com/muratkareem/mandate/releases/tag/mandate-launcher-final-v3

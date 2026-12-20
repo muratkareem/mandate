@@ -1,6 +1,6 @@
 # Mandate · Competition submissions
 
-Use the same video and tagged APK source commit for both entries. Fill in the actual Luma registration emails, contact details and published Telegram/video URL in the form.
+Use this full APK source commit for both entries. Record the published video URL after upload. Fill in the actual Luma registration emails, contact details and published Telegram/video URL in the form.
 
 ## A · Governance & Coordination
 
@@ -9,9 +9,11 @@ Use the same video and tagged APK source commit for both entries. Fill in the ac
 | Project title | Mandate — Private Grant Authorization |
 | Short description | Authorize a community grant with two of three trusted committee keys and verify the exact Zcash payment terms locally. |
 | Repository | https://github.com/muratkareem/mandate |
-| Release | https://github.com/muratkareem/mandate/releases/tag/hackathon-governance-v2 |
-| Full submission commit SHA | `fbc4c319491687845e9da2d378ff8932ec3de1be` |
+| Release | https://github.com/muratkareem/mandate/releases/tag/mandate-launcher-final-v3 |
+| Full submission commit SHA | `59146207aabb9a1e83f2b7e69b47c15517d4cfa3` |
+| APK SHA-256 | `7b48ed07de3dd62cde3aa2164d69121bf97d418cadbe4761fd3ded0db6ee0997` |
 | Team | Anteiku · Muhammedkarim Murat and Nurzhas Temirbulat |
+| APK SHA-256 | `7b48ed07de3dd62cde3aa2164d69121bf97d418cadbe4761fd3ded0db6ee0997` |
 | Registration and demo | [Luma emails] · [Contact details] · [Published Telegram/video URL] |
 
 **Problem.** Community grant decisions often live in chat. A treasurer must translate a conversational agreement into a payment and later establish what members actually approved.
@@ -31,9 +33,11 @@ Use the same video and tagged APK source commit for both entries. Fill in the ac
 | Project title | Mandate — Native Committee Approvals in Unstoppable Wallet |
 | Short description | Add proposal creation, committee approval and checked Zcash payment preparation to the existing Android wallet. |
 | Repository | https://github.com/muratkareem/mandate |
-| Release | https://github.com/muratkareem/mandate/releases/tag/hackathon-governance-v2 |
-| Full submission commit SHA | `fbc4c319491687845e9da2d378ff8932ec3de1be` |
+| Release | https://github.com/muratkareem/mandate/releases/tag/mandate-launcher-final-v3 |
+| Full submission commit SHA | `59146207aabb9a1e83f2b7e69b47c15517d4cfa3` |
+| APK SHA-256 | `7b48ed07de3dd62cde3aa2164d69121bf97d418cadbe4761fd3ded0db6ee0997` |
 | Team | Anteiku · Muhammedkarim Murat and Nurzhas Temirbulat |
+| APK SHA-256 | `7b48ed07de3dd62cde3aa2164d69121bf97d418cadbe4761fd3ded0db6ee0997` |
 | Registration and demo | [Luma emails] · [Contact details] · [Published Telegram/video URL] |
 
 **Problem.** The wallet's Send flow has no record of which committee approved an allocation or which payment terms they reviewed.
@@ -46,4 +50,4 @@ Use the same video and tagged APK source commit for both entries. Fill in the ac
 
 **Known limitations.** The package is a debug build. An editable Send draft remains under ordinary wallet authority. The demo used a zero-balance Mainnet wallet. The historical Testnet experiment is separate and its fresh recipient-viewing-key verification remains blocked. No upstream merge is claimed.
 
-[Demo script and Telegram copy](DEMO.md) · [APK and artifacts](https://github.com/muratkareem/mandate/releases/tag/hackathon-governance-v2)
+[Demo script and Telegram copy](DEMO.md) · [APK and artifacts](https://github.com/muratkareem/mandate/releases/tag/mandate-launcher-final-v3)
