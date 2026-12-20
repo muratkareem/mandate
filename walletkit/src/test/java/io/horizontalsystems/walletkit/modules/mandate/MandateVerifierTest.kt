@@ -7,6 +7,7 @@ import org.bouncycastle.crypto.signers.Ed25519Signer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.security.SecureRandom
 import java.time.Instant
 import java.util.Base64
@@ -23,6 +24,24 @@ class MandateVerifierTest {
         1, "demo-001", policy.id, "Community workshop", "ZEC", "mainnet", "u1signedrecipient",
         500_000, "Materials", now.epochSecond - 60, now.epochSecond + 600, "review-only",
     )
+
+    @Test
+    fun opensslFixturesMatchAndroidPolicy() {
+        val policy = MandatePolicy.parse(File("../app/src/debug/assets/mandate-committee.txt").readText())
+        val verifier = MandateVerifier(policy, "mainnet")
+        fun fixture(name: String) = File("../docs/mandate/fixtures/mandate-$name.json").readText()
+        val atIssue = Instant.ofEpochSecond(decodeMandate(fixture("approved")).payload.issuedAt + 1)
+        for (name in listOf("approved", "invalid", "transparent", "tex", "sapling")) {
+            val verified = verifier.verify(fixture(name), atIssue) as MandateResult.Verified
+            assertEquals(listOf("reviewer-a", "reviewer-c"), verified.signers)
+        }
+        for ((name, reason) in mapOf(
+            "insufficient" to MandateError.THRESHOLD, "tampered" to MandateError.SIGNATURE,
+            "network" to MandateError.NETWORK, "expired" to MandateError.EXPIRED,
+        )) {
+            assertEquals(MandateResult.Rejected(reason), verifier.verify(fixture(name), atIssue))
+        }
+    }
 
     @Test
     fun validIndependentApprovalsProduceExactPayment() {

@@ -1,0 +1,26 @@
+{
+  "payload": {
+    "schema": 1,
+    "id": "c98fb0d1a28541f6add27ff32f3dfebf",
+    "committee": "demo-b4d485deca97a5345c52ea93",
+    "purpose": "Fund the community workshop",
+    "asset": "ZEC",
+    "network": "mainnet",
+    "recipient": "u1slqj8czntzrta99ttue9dt6v7xlsfpcg2fyr2ege088w6vzte9x7vk2368qm4yt7z7cfw9xa2lq0z5a92fjfuf7xue62r9wumul6udng",
+    "amountZatoshi": 12500000,
+    "memo": "Workshop materials",
+    "issuedAt": 1797677160,
+    "expiresAt": 1797759960,
+    "mode": "review-only"
+  },
+  "approvals": [
+    {
+      "signer": "reviewer-a",
+      "signature": "Gkg2aqA0d77TnV3wv9lL06paZveZavTtSKnLAvFkAfYGBR6hm2bHv_DRliCa3HdgBxPeBmZc7eUFg7DTJWbxCg"
+    },
+    {
+      "signer": "reviewer-c",
+      "signature": "XREhD0PrCGHgXLnj__OXCVYoADLSXRBD69BddqBh9gLiRaySawIKlVm0hNB2tdozrTfnDFyaPeGrATmCxcJVDQ"
+    }
+  ]
+}

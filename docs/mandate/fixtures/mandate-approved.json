@@ -1,7 +1,7 @@
 {
   "payload": {
     "schema": 1,
-    "id": "bd4779a6a2954a58958e959d1170de2d",
+    "id": "0991bfaf9d654c688955fb31cad19c80",
     "committee": "demo-b4d485deca97a5345c52ea93",
     "purpose": "Fund the community workshop",
     "asset": "ZEC",
@@ -9,18 +9,18 @@
     "recipient": "u1slqj8czntzrta99ttue9dt6v7xlsfpcg2fyr2ege088w6vzte9x7vk2368qm4yt7z7cfw9xa2lq0z5a92fjfuf7xue62r9wumul6udng",
     "amountZatoshi": 12500000,
     "memo": "Workshop materials",
-    "issuedAt": 1797709538,
-    "expiresAt": 1798314338,
+    "issuedAt": 1797763560,
+    "expiresAt": 1800355560,
     "mode": "review-only"
   },
   "approvals": [
     {
       "signer": "reviewer-a",
-      "signature": "iOYHqSyqZbI3pJL-H1MDhTW8HcuWDl2iUSdVklQFYbV1yBqiizJ4-g0XB2EYRqBydLWGv62iwPhYFJ5xhLlOAg"
+      "signature": "ukZhXm9CRcYzRnI4WYUnQfczPmX6u_I2_6CnqZdJCXnElsbPX5XqXEbHfsQSl5SuOWoRBKL0kYER19EMtUX8Cw"
     },
     {
       "signer": "reviewer-c",
-      "signature": "VraYWIguAvxb7XiZKzK-lznjrXTrZm7CSKFqi0Nl-bXOBWgtAws9lPWxEeifCb5ruM0WGW7ci5zdAvNXNb1YAg"
+      "signature": "fkm-FstvNQYqmlGOOAznBh13sQ8PnX3C6ymC3aaZrnRW9No7w9Cw4h_2i7ffj7UT8vnoWmvcLReb8mw--zX1Cg"
     }
   ]
 }
