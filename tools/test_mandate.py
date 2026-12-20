@@ -91,3 +91,17 @@ class MandateCLI(unittest.TestCase):
                       dict(status="sdk-proposal-generated", feeZatoshi=True), dict(network="testnet")):
             with self.assertRaises(ValueError):
                 mandate.verify_preparation(document, dict(receipt, **extra))
+
+    def test_testnet_execution_record_matches_approved_terms(self):
+        evidence = mandate.ROOT / "docs/mandate/evidence/phase13-testnet"
+        document = json.loads((evidence / "approved.json").read_text())
+        preparation = json.loads((evidence / "preparation.json").read_text())
+        execution = json.loads((evidence / "execution.json").read_text())
+        mandate.verify_execution(document, preparation, execution)
+        with patch.object(mandate, "POLICY", evidence / "policy.txt"):
+            mandate.checked(evidence / "approved.json", network="testnet",
+                            at=document["payload"]["issuedAt"] + 1)
+        for change in (dict(amountZatoshi=1), dict(txId="fake"), dict(status="submitted"),
+                       dict(confirmedHeight=0), dict(proposalDigest="b" * 64)):
+            with self.assertRaises(ValueError):
+                mandate.verify_execution(document, preparation, dict(execution, **change))

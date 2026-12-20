@@ -9,19 +9,25 @@ import cash.z.ecc.android.sdk.internal.jni.RustBackend
 import cash.z.ecc.android.sdk.model.AccountCreateSetup
 import cash.z.ecc.android.sdk.model.BlockHeight
 import cash.z.ecc.android.sdk.model.FirstClassByteArray
+import cash.z.ecc.android.sdk.model.Proposal
 import cash.z.ecc.android.sdk.model.ZcashNetwork
 import cash.z.ecc.android.sdk.model.Zatoshi
 import cash.z.ecc.android.sdk.model.Zip32AccountIndex
+import cash.z.ecc.android.sdk.model.TransactionState
+import cash.z.ecc.android.sdk.model.TransactionSubmitResult
 import cash.z.ecc.android.sdk.tool.DerivationTool
 import co.electriccoin.lightwallet.client.model.LightWalletEndpoint
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.modules.mandate.MandateTestnetRequest
 import io.horizontalsystems.walletkit.modules.mandate.MandateSdkProposal
+import io.horizontalsystems.walletkit.modules.mandate.MandateExecutionLedger
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -46,7 +52,7 @@ class MandateTestnetSdkTest {
         val alias = "mandate_testnet_" + UUID.randomUUID().toString().replace("-", "").take(16)
         val seed = ByteArray(32).also(SecureRandom()::nextBytes)
         try {
-            val endpoint = LightWalletEndpoint("testnet.lwd.zfnd.org", 443, true)
+            val endpoint = LightWalletEndpoint("testnet.fastz.cash", 443, true)
             val birthday = BlockHeight.ofLatestCheckpoint(context, network)
             val wallet = withTimeout(90_000) {
                 Synchronizer.new(
@@ -78,7 +84,7 @@ class MandateTestnetSdkTest {
     /**
      * Manual funded experiment. A host operator provisions one public Testnet faucet claim
      * and supplies independently signed payment terms to the private test directory.
-     * The test never signs the SDK proposal or broadcasts it.
+     * Submission is a separate explicit opt-in and only uses this isolated Testnet wallet.
      */
     @Test
     fun fundedUnsignedTestnetProposal() = runBlocking {
@@ -87,6 +93,13 @@ class MandateTestnetSdkTest {
         val network = ZcashNetwork.Testnet
         val folder = context.noBackupFilesDir
         val existingSession = InstrumentationRegistry.getArguments().getString("mandateFundedSession")
+            ?: folder.listFiles()?.mapNotNull { file ->
+                file.name.removeSuffix("-approved.json").takeIf {
+                    file.name.endsWith("-approved.json") &&
+                        File(folder, "$it-policy.txt").isFile &&
+                        File(folder, "$it-sender.key").isFile
+                }
+            }?.singleOrNull()
         val alias = existingSession ?: "mandate_funded_" + UUID.randomUUID().toString().replace("-", "").take(16)
         require(Regex("mandate_funded_[a-f0-9]{16}").matches(alias))
         fun seed(name: String): ByteArray = if (existingSession != null) {
@@ -98,7 +111,7 @@ class MandateTestnetSdkTest {
         val documentFile = File(folder, "$alias-approved.json")
         val policyFile = File(folder, "$alias-policy.txt")
         try {
-            val endpoint = LightWalletEndpoint("testnet.lwd.zfnd.org", 443, true)
+            val endpoint = LightWalletEndpoint("testnet.fastz.cash", 443, true)
             val birthday = BlockHeight.ofLatestCheckpoint(context, network)
             val wallet = withTimeout(90_000) {
                 Synchronizer.new(alias = alias, birthday = birthday, context = context,
@@ -132,23 +145,106 @@ class MandateTestnetSdkTest {
                 val approved = MandateTestnetRequest.verify(document, trustedPolicy, Instant.now())
                 assertEquals(recipientAddress, approved.recipient)
                 assertTrue(approved.amountZatoshi in 1..10_000_000)
-                withTimeout(1_200_000) {
-                    wallet.walletBalances.filterNotNull().first { accounts ->
-                        accounts.values.any {
-                            it.orchard.available.value + it.ironwood.available.value >= approved.amountZatoshi + 20_000
-                        }
-                    }
-                }
                 val fresh = MandateTestnetRequest.verify(document, trustedPolicy, Instant.now())
                 assertEquals(approved.approvedDigest, fresh.approvedDigest)
-                val proposal = wallet.proposeTransfer(account, fresh.recipient, Zatoshi(fresh.amountZatoshi), fresh.memo)
-                assertEquals(fresh.amountZatoshi, proposal.totalPaymentAmount().value)
-                val digest = MessageDigest.getInstance("SHA-256").digest(proposal.toByteArray())
-                    .joinToString("") { "%02x".format(it.toInt() and 0xff) }
-                val evidence = MandateSdkProposal(proposal.totalPaymentAmount().value,
-                    proposal.totalFeeRequired().value, proposal.transactionCount(), digest)
-                File(folder, "$alias-preparation.json").writeText(fresh.preparationReceipt(evidence))
-                Log.i("MandateTestnet", "UNSIGNED terms=${fresh.approvedDigest} amount=${fresh.amountZatoshi} fee=${proposal.totalFeeRequired().value} transactions=${proposal.transactionCount()} proposal=$digest")
+                val submit = InstrumentationRegistry.getArguments().getString("mandateSubmitTestnet") == "true"
+                val ledger = if (submit) MandateExecutionLedger(context, alias, App.userManager.currentUserLevelFlow.value) else null
+                var record = ledger?.snapshot()
+                var proposal: Proposal? = null
+                var evidence: MandateSdkProposal? = null
+                if (record == null) {
+                    withTimeout(1_200_000) {
+                        wallet.walletBalances.filterNotNull().first { accounts ->
+                            accounts.values.any {
+                                it.orchard.available.value + it.ironwood.available.value >= fresh.amountZatoshi + 20_000
+                            }
+                        }
+                    }
+                    val created = wallet.proposeTransfer(account, fresh.recipient, Zatoshi(fresh.amountZatoshi), fresh.memo)
+                    assertEquals(fresh.amountZatoshi, created.totalPaymentAmount().value)
+                    val digest = MessageDigest.getInstance("SHA-256").digest(created.toByteArray())
+                        .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+                    proposal = created
+                    evidence = MandateSdkProposal(created.totalPaymentAmount().value,
+                        created.totalFeeRequired().value, created.transactionCount(), digest)
+                    File(folder, "$alias-preparation.json").writeText(fresh.preparationReceipt(evidence))
+                    Log.i("MandateTestnet", "UNSIGNED terms=${fresh.approvedDigest} amount=${fresh.amountZatoshi} fee=${created.totalFeeRequired().value} transactions=${created.transactionCount()} proposal=$digest")
+                }
+                if (submit) {
+                    val executionLedger = checkNotNull(ledger)
+                    val recipientAlias = "$alias-recipient"
+                    val recipientWallet = withTimeout(90_000) {
+                        Synchronizer.new(alias = recipientAlias, birthday = birthday, context = context,
+                            lightWalletEndpoint = endpoint,
+                            setup = AccountCreateSetup("Mandate recipient testnet", null, FirstClassByteArray(recipientSeed)),
+                            walletInitMode = if (record == null) WalletInitMode.NewWallet else WalletInitMode.ExistingWallet,
+                            zcashNetwork = network, isTorEnabled = false, isExchangeRateEnabled = false)
+                    }
+                    recipientWallet.use { receiver ->
+                        assertEquals(network, receiver.network)
+                        withTimeout(90_000) { receiver.accountsFlow.filterNotNull().first { it.isNotEmpty() } }
+                        if (record == null) {
+                            // This durable write happens before any call that could broadcast.
+                            val reconfirmed = MandateTestnetRequest.verify(documentFile.readText(), policyFile.readText(), Instant.now())
+                            assertEquals(fresh.approvedDigest, reconfirmed.approvedDigest)
+                            check(checkNotNull(proposal).transactionCount() == 1) { "A multi-transaction proposal needs a separate recovery path" }
+                            record = executionLedger.reserve(reconfirmed, checkNotNull(evidence))
+                            val spendingKey = DerivationTool.getInstance().deriveUnifiedSpendingKey(
+                                senderSeed, network, Zip32AccountIndex.new(0))
+                            val results = wallet.createProposedTransactions(checkNotNull(proposal), spendingKey).toList()
+                            val success = results.singleOrNull() as? TransactionSubmitResult.Success
+                                ?: error("Submission uncertain: reserved record blocks replay; inspect SDK transaction history")
+                            record = executionLedger.submitted(fresh.approvedDigest, success.txIdString().lowercase())
+                            Log.i("MandateTestnet", "SUBMITTED tx=${record.txId} terms=${record.approvedDigest}")
+                        }
+                        check(record.approvedDigest == fresh.approvedDigest && record.recipient == fresh.recipient &&
+                            record.amountZatoshi == fresh.amountZatoshi)
+                        if (record.txId == null) {
+                            // A killed process may lose the SDK result after broadcast. Search the
+                            // unique signed memo before deciding whether the reservation can advance.
+                            val recoveredId = withTimeoutOrNull(120_000) {
+                                wallet.getTransactionsByMemoSubstring(fresh.memo)
+                                    .first { it.isNotEmpty() }.singleOrNull()?.txIdString()?.lowercase()
+                            } ?: error("Submission uncertain: reservation remains locked")
+                            val recovered = withTimeout(90_000) {
+                                wallet.allTransactions.first { transactions ->
+                                    transactions.any { it.txId.txIdString().equals(recoveredId, true) && it.isSentTransaction }
+                                }.single { it.txId.txIdString().equals(recoveredId, true) }
+                            }
+                            check(recovered.isSentTransaction)
+                            record = executionLedger.submitted(fresh.approvedDigest, recoveredId)
+                        }
+                        val txId = record.txId ?: error("Submission uncertain: reservation remains locked")
+                        val incoming = withTimeout(900_000) {
+                            receiver.allTransactions.first { transactions ->
+                                transactions.any { it.txId.txIdString().equals(txId, true) &&
+                                    !it.isSentTransaction && it.transactionState == TransactionState.Confirmed &&
+                                    it.netValue.value == fresh.amountZatoshi }
+                            }.single { it.txId.txIdString().equals(txId, true) }
+                        }
+                        val memo = withTimeout(90_000) { receiver.getMemos(incoming).first { it == fresh.memo } }
+                        assertEquals(fresh.memo, memo)
+                        val outgoing = withTimeout(90_000) {
+                            wallet.allTransactions.first { transactions ->
+                                transactions.any { it.txId.txIdString().equals(txId, true) &&
+                                    it.isSentTransaction && it.transactionState == TransactionState.Confirmed }
+                            }.single { it.txId.txIdString().equals(txId, true) }
+                        }
+                        assertTrue(outgoing.isSentTransaction)
+                        val height = checkNotNull(incoming.minedHeight).value
+                        val confirmed = if (record.status == "confirmed") record else executionLedger.confirmed(fresh.approvedDigest, txId, height)
+                        File(folder, "$alias-execution.json").writeText(com.google.gson.Gson().toJson(confirmed))
+                        Log.i("MandateTestnet", "CONFIRMED tx=$txId height=$height recipientAmount=${incoming.netValue.value} memoMatched=true")
+                        try {
+                            executionLedger.reserve(fresh, evidence ?: MandateSdkProposal(
+                                record.amountZatoshi, record.feeZatoshi, 1, record.proposalDigest))
+                            error("Replay was permitted")
+                        } catch (expected: IllegalStateException) {
+                            assertTrue(expected.message?.contains("already reserved") == true)
+                        }
+                        Log.i("MandateTestnet", "REPLAY_BLOCKED id=${fresh.id}")
+                    }
+                }
             }
         } finally {
             senderSeed.fill(0)

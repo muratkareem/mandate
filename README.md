@@ -13,7 +13,7 @@ Governance & Coordination · Unstoppable Open-Source Challenge
 **2-of-3 committee approval** · **111 tests passed in the verified release**
 Native Kotlin and Compose integration · SDK-backed shielded receiver checks · Independent Python/OpenSSL verifier
 
-> Phase 13 development adds native proposals, local committee keys and trust setup, approval merging, saved proposals, cryptographic memo commitments and immutable payment preparation with unsigned SDK proposal evidence. The links above continue to identify the verified Phase 12 release. [Phase 13 guide and limits](docs/mandate/PHASE13.md)
+> Phase 13 development adds native proposals, local committee keys, approval merging, saved proposals, memo commitments and bound payment preparation. An isolated Testnet payment has now been submitted and confirmed by separate sender and recipient wallets, with a durable local replay guard. Mainnet Mandate remains read-only; the links above identify the verified Phase 12 release. [Phase 13 results and limits](docs/mandate/PHASE13.md)
 
 ## The workshop grant
 

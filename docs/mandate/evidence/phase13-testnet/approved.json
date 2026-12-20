@@ -1,0 +1,26 @@
+{
+  "payload": {
+    "schema": 1,
+    "id": "97f18982a6aa462a9af03f0d99297c7d",
+    "committee": "demo-ae872dc301b34eafd622dcd7",
+    "purpose": "Phase 13 workshop grant",
+    "asset": "ZEC",
+    "network": "testnet",
+    "recipient": "utest1elyeffztcljuh07kcjn6h6r6tr9jdzkutph3gtrgcw758fv223tf4f7ajec3t0fsmtcj8vcj88lgn7vlfwfzpjv363c6nv3mfyuy4p79",
+    "amountZatoshi": 5000000,
+    "memo": "mandate:v1:2de1112f20c726f49fda7530e8e8a36f:03bc9a726ee30473184152608a1e993f0466504459c8c62badd20dfc96c77602|Testnet grant proposal",
+    "issuedAt": 1797772434,
+    "expiresAt": 1797858834,
+    "mode": "review-only"
+  },
+  "approvals": [
+    {
+      "signer": "reviewer-a",
+      "signature": "lEjVUWY8zXZwQDbm8UCiD4UEsmOlqs2cOY2bCynqG5NkYu7HHZciz9wnQlAw_ad_fCUdvmUbPXFfWwnkCit9DA"
+    },
+    {
+      "signer": "reviewer-b",
+      "signature": "dtR0haLjLzKJJdEZDH0_atAKupmwidCtPTTq3-Yh23kt2gkvO4o7wwW_a0ieeVA4Fjp5ZbB7oSYRHsxZOqo4AQ"
+    }
+  ]
+}

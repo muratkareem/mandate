@@ -4,6 +4,8 @@ import java.time.Instant
 
 /** A separately provisioned Testnet experiment can verify the same signed document format. */
 class MandateTestnetRequest private constructor(private val payload: MandatePayload) {
+    val id: String get() = payload.id
+    val committee: String get() = payload.committee
     val recipient: String get() = payload.recipient
     val amountZatoshi: Long get() = payload.amountZatoshi
     val memo: String get() = payload.memo

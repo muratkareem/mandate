@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local review-only Mandate tooling. Requires Python 3 and OpenSSL with Ed25519."""
+"""Local Mandate document and receipt checks. Requires Python 3 and OpenSSL with Ed25519."""
 import argparse
 import base64
 import hashlib
@@ -163,7 +163,7 @@ def commitment(payload):
     return digest
 
 
-def validate(payload, committee, network="mainnet"):
+def validate(payload, committee, network="mainnet", at=None):
     if not isinstance(payload, dict) or set(payload) != set(FIELDS):
         raise ValueError("Unexpected payload fields")
     for field in FIELDS:
@@ -179,7 +179,7 @@ def validate(payload, committee, network="mainnet"):
     if not 1 <= payload["amountZatoshi"] <= 2_100_000_000_000_000:
         raise ValueError("Invalid zatoshi amount")
     start, end = payload["issuedAt"], payload["expiresAt"]
-    if not (0 < start <= int(time.time()) < end and end - start <= 30 * 86400):
+    if not (0 < start <= (int(time.time()) if at is None else at) < end and end - start <= 30 * 86400):
         raise ValueError("Expired or invalid approval window")
     if not re.fullmatch("[!-~]{1,1024}", payload["recipient"]) or not payload["purpose"].strip():
         raise ValueError("Invalid recipient text or missing purpose")
@@ -190,7 +190,7 @@ def validate(payload, committee, network="mainnet"):
     commitment(payload)
 
 
-def checked(path, require_threshold=True, network="mainnet"):
+def checked(path, require_threshold=True, network="mainnet", at=None):
     with path.open("rb") as stream:
         data = stream.read(16385)
     if len(data) > 16384:
@@ -199,7 +199,7 @@ def checked(path, require_threshold=True, network="mainnet"):
     if not isinstance(document, dict) or set(document) != {"payload", "approvals"}:
         raise ValueError("Unexpected document fields")
     committee, keys = policy()
-    validate(document["payload"], committee, network)
+    validate(document["payload"], committee, network, at)
     approvals = document["approvals"]
     if not isinstance(approvals, list) or len(approvals) > 3:
         raise ValueError("Invalid approval list")
@@ -282,6 +282,36 @@ def verify_preparation(document, receipt):
     raise ValueError("Invalid preparation status or fee")
 
 
+def verify_execution(document, preparation, execution):
+    verify_preparation(document, preparation)
+    if preparation["status"] != "sdk-proposal-generated" or preparation["transactionCount"] != 1:
+        raise ValueError("Execution needs one exact SDK proposal")
+    payload = document["payload"]
+    expected = {
+        "schema": 1, "mandateId": payload["id"], "committee": payload["committee"],
+        "network": payload["network"], "approvedDigest": preparation["approvedDigest"],
+        "proposalDigest": preparation["proposalDigest"], "recipient": payload["recipient"],
+        "amountZatoshi": payload["amountZatoshi"], "feeZatoshi": preparation["feeZatoshi"],
+    }
+    if not isinstance(execution, dict) or set(execution) != set(expected) | {"status", "txId", "confirmedHeight"}:
+        raise ValueError("Unexpected execution fields")
+    if any(type(execution[key]) is not type(value) or execution[key] != value
+           for key, value in expected.items()):
+        raise ValueError("Execution does not match approved payment and proposal")
+    if (execution["status"] != "confirmed" or not isinstance(execution["txId"], str)
+            or not re.fullmatch("[0-9a-f]{64}", execution["txId"])
+            or type(execution["confirmedHeight"]) is not int or execution["confirmedHeight"] <= 0):
+        raise ValueError("Execution is not a confirmed transaction record")
+
+
+def read_json(path, label):
+    with path.open("rb") as stream:
+        raw = stream.read(16385)
+    if len(raw) > 16384:
+        raise ValueError(f"{label} exceeds 16 KiB")
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     global POLICY
@@ -290,6 +320,7 @@ def main():
     trust.add_argument("--policy", type=Path, help="Use an independently trusted public committee policy")
     parser.add_argument("--network", choices=("mainnet", "testnet"), default="mainnet",
                         help="Expected network (offline governance verification only)")
+    parser.add_argument("--at", type=int, help="Review historical approval at this Unix time")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init")
     commands.add_parser("verify").add_argument("input", type=Path)
@@ -314,6 +345,10 @@ def main():
     prepare = commands.add_parser("verify-preparation")
     prepare.add_argument("input", type=Path)
     prepare.add_argument("receipt", type=Path)
+    execute = commands.add_parser("verify-execution")
+    execute.add_argument("input", type=Path)
+    execute.add_argument("preparation", type=Path)
+    execute.add_argument("execution", type=Path)
     args = parser.parse_args()
     if args.local:
         POLICY = LOCAL_POLICY
@@ -323,7 +358,7 @@ def main():
         if args.command == "init":
             init()
         elif args.command in ("verify", "inspect"):
-            result = checked(args.input, require_threshold=args.command == "verify", network=args.network)
+            result = checked(args.input, require_threshold=args.command == "verify", network=args.network, at=args.at)
             payload = result["payload"]
             print("Verified governance signatures:", len(result["approvals"]), "of 2 required")
             print("Approved terms SHA-256:", hashlib.sha256(signing_bytes(payload)).hexdigest())
@@ -334,15 +369,18 @@ def main():
         elif args.command == "merge":
             merge(args)
         elif args.command == "verify-preparation":
-            result = checked(args.input, network=args.network)
-            with args.receipt.open("rb") as stream:
-                raw = stream.read(16385)
-            if len(raw) > 16384:
-                raise ValueError("Preparation receipt exceeds 16 KiB")
-            receipt = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object)
+            result = checked(args.input, network=args.network, at=args.at)
+            receipt = read_json(args.receipt, "Preparation receipt")
             verify_preparation(result, receipt)
             print("Approved terms and receipt commitment match.")
             print("Preparation status and fee are self-reported. No transaction or chain evidence verified.")
+        elif args.command == "verify-execution":
+            result = checked(args.input, network=args.network, at=args.at)
+            preparation = read_json(args.preparation, "Preparation receipt")
+            execution = read_json(args.execution, "Execution receipt")
+            verify_execution(result, preparation, execution)
+            print("Approved terms, SDK proposal and execution record correspond.")
+            print("TXID and height are self-reported here; verify them with an independent chain/viewing source.")
         else:
             sign(args)
     except (ValueError, TypeError, RecursionError, OSError, subprocess.CalledProcessError) as error:
