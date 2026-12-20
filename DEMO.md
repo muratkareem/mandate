@@ -35,3 +35,10 @@ The Orchard and mixed addresses come from the upstream ZcashNu8BridgeTest. Trans
 ## Backup route
 
 If the picker opens Recents, select Downloads from its menu. If the adapter is unavailable, return to Balance and check that ZEC is enabled. Reopen the folder after indexing. If a take fails, record the working steps in separate clips. Use the [actual release captures](docs/mandate/screenshots/final) as clearly labelled stills. Keep the video under three minutes. Put the Telegram post URL into both forms.
+
+## Phase 13 walkthrough for a runtime-validated candidate
+
+- **0:00–0:55** — In Android Mandates, create a grant with exact ZEC terms. Show the trusted 2-of-3 policy and export the proposal for review.
+- **0:55–1:45** — Show two provisioned approval identities, merge the signed copies, and open the approved terms. Disclose if one operator controls both identities.
+- **1:45–2:20** — Prepare the payment in Android and verify the exported preparation receipt with the CLI. Leave the Mainnet workflow at preparation.
+- **2:20–2:55** — Show the separate historical Testnet evidence and its TXID. Explain the scope of recipient viewing-key verification and the exact-address limitation. Use the historical evidence label unless the independent verifier has been rerun.

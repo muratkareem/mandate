@@ -59,3 +59,10 @@ Our Android demo takes a signed 0.125 ZEC workshop grant from committee review t
 GitHub https://github.com/muratkareem/mandate
 APK https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/Mandate-0.53.4-hackathon-final-debug.apk
 Release and demo files https://github.com/muratkareem/mandate/releases/tag/hackathon-final-v1
+
+## Phase 13 track descriptions
+
+- **Governance & Coordination — Private Grant Authorization & Verifiable Accountability.** Show distinct committee approvals, signed ZEC allocation terms and a preparation receipt. Present the isolated historical Testnet payment with its evidence provenance.
+- **Unstoppable Open-Source Challenge — Native Committee Authorization & Zcash Payment Preparation.** Show the native Mandate workflow inside the Android wallet. The separate Testnet experiment uses an isolated SDK wallet.
+
+Use the stable release links until a Phase 13 candidate passes the release gate.

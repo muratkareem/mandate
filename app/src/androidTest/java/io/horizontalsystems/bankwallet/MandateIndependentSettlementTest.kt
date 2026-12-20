@@ -15,17 +15,16 @@ import cash.z.ecc.android.sdk.model.ZcashNetwork
 import cash.z.ecc.android.sdk.tool.DerivationTool
 import co.electriccoin.lightwallet.client.model.LightWalletEndpoint
 import com.google.gson.Gson
+import io.horizontalsystems.walletkit.modules.mandate.MandateSettlementReport
 import io.horizontalsystems.walletkit.modules.mandate.MandateTestnetRequest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
-import java.security.MessageDigest
 import java.time.Instant
 import java.util.UUID
 
@@ -54,7 +53,7 @@ class MandateIndependentSettlementTest {
         require(Regex("[0-9a-f]{64}").matches(candidateTxId))
         val birthdayHeight = args.getString("mandateBirthday")?.toLongOrNull() ?: 4_765_900L
         require(birthdayHeight >= 4_726_000)
-        val request = MandateTestnetRequest.verify(document, policy, Instant.now())
+        val request = MandateTestnetRequest.verifyHistorical(document, policy)
         val network = ZcashNetwork.Testnet
         RustBackend.loadLibrary()
         val derived = DerivationTool.getInstance().deriveUnifiedAddress(ufvk, network)
@@ -74,7 +73,7 @@ class MandateIndependentSettlementTest {
                 val account = wallet.importAccountByUfvk(AccountImportSetup(
                     "Mandate independent viewer", null, AccountPurpose.ViewOnly,
                     UnifiedFullViewingKey(ufvk), birthday))
-                assertEquals(ufvk, account.ufvk)
+                check(ufvk == account.ufvk) { "Imported account does not match the provisioned viewing key" }
                 val incoming = withTimeout(300_000) {
                     wallet.allTransactions.first { transactions ->
                         transactions.any {
@@ -90,41 +89,12 @@ class MandateIndependentSettlementTest {
                 val tip = withTimeout(90_000) {
                     wallet.networkHeight.first { it != null && it.value >= height + 2 }!!
                 }.value
-                // The SDK exposes recipients only for outgoing transactions. A recipient
-                // viewing key proves the receiving account, not the exact output address.
-                val exactOutput = false
-                val memoHash = MessageDigest.getInstance("SHA-256").digest(memo.encodeToByteArray())
-                    .joinToString("") { "%02x".format(it.toInt() and 0xff) }
-                val report = linkedMapOf<String, Any>(
-                    "schema" to 1,
-                    "mandateId" to request.id,
-                    "policyId" to request.committee,
-                    "network" to "testnet",
-                    "approvedDigest" to request.approvedDigest,
-                    "commitment" to request.commitment,
-                    "txId" to candidateTxId,
-                    "confirmedHeight" to height,
-                    "observedTip" to tip,
-                    "verificationScope" to "fresh-recipient-ufvk-scan",
-                    "disclosedPaymentEvidence" to mapOf(
-                        "amountZatoshi" to incoming.netValue.value,
-                        "recipientAccountAddress" to derived,
-                        "memoSha256" to memoHash,
-                    ),
-                    "checks" to mapOf(
-                        "committeeAuthorization" to "verified",
-                        "mandateCommitment" to "verified",
-                        "transactionConfirmation" to "verified",
-                        "paymentAmount" to "verified",
-                        "recoveredMemo" to "verified",
-                        "recipientAccount" to "verified",
-                        "exactOutputAddress" to if (exactOutput) "verified" else "insufficient-evidence",
-                        "settlementCorrespondence" to if (exactOutput) "verified" else "partial",
-                    ),
+                val report = MandateSettlementReport(
+                    request, candidateTxId, height, tip, incoming.netValue.value, memo,
+                    incoming.blockTimeEpochSeconds?.let(Instant::ofEpochSecond),
                 )
-                File(folder, "$session-independent-verification.json").writeText(Gson().toJson(report))
-                Log.i("MandateIndependent", "TX=$candidateTxId HEIGHT=$height TIP=$tip AMOUNT=${incoming.netValue.value} MEMO=verified ACCOUNT=verified EXACT_OUTPUT=${if (exactOutput) "verified" else "insufficient"}")
-                assertTrue(tip >= height + 2)
+                File(folder, "$session-independent-verification.json").writeText(report.toJson())
+                Log.i("MandateIndependent", "TX=$candidateTxId HEIGHT=$height TIP=$tip SCOPE=recipient-account")
             }
         } finally {
             Synchronizer.erase(context, network, alias)

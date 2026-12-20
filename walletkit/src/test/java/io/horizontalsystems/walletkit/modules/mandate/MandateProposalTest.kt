@@ -208,6 +208,87 @@ class MandateProposalTest {
         assertEquals(verified.approvedDigest, receipt.get("approvedDigest").asString)
     }
 
+    @Test
+    fun settlementReportPreservesEvidenceScopeAndRejectsMismatches() {
+        val request = testnetRequest()
+        val txId = "a".repeat(64)
+        fun report(id: String = txId, amount: Long = request.amountZatoshi, memo: String = request.memo,
+                   height: Long = 100, time: Instant? = now) =
+            MandateSettlementReport(request, id, height, 102, amount, memo, time)
+        val json = JsonParser.parseString(report().toJson()).asJsonObject
+        assertEquals(1, json.get("schema").asInt)
+        assertEquals(3, json.get("confirmationDepth").asInt)
+        assertEquals(request.approvedDigest, json.get("approvedDigest").asString)
+        assertFalse(report().toJson().contains(request.memo))
+        val checks = json.getAsJsonObject("checks")
+        assertEquals("partial", checks.get("settlementCorrespondence").asString)
+        assertEquals("insufficient-evidence", checks.get("exactOutputAddress").asString)
+        assertEquals("verified", checks.get("authorizationAtBlockTime").asString)
+        for ((time, status) in listOf(null to "insufficient-evidence", now.plusSeconds(600) to "failed")) {
+            val historical = JsonParser.parseString(report(time = time).toJson()).asJsonObject
+            assertEquals(status, historical.getAsJsonObject("checks").get("authorizationAtBlockTime").asString)
+        }
+        assertTrue(runCatching { report(id = "invalid") }.isFailure)
+        assertTrue(runCatching { report(amount = 1) }.isFailure)
+        assertTrue(runCatching { report(memo = "different memo") }.isFailure)
+        assertTrue(runCatching { report(height = 103) }.isFailure)
+    }
+
+    @Test
+    fun executionReservationSurvivesConcurrentAttemptsAndUnknownOutcome() {
+        val request = testnetRequest()
+        var stored: String? = null
+        fun ledger() = MandateExecutionLedger({ stored }, { stored = it }, { now })
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(2)
+        try {
+            val reserve = java.util.concurrent.Callable {
+                runCatching { ledger().reserve(request, sdkProposal()) }.isSuccess
+            }
+            assertEquals(1, pool.invokeAll(listOf(reserve, reserve)).count { it.get() })
+        } finally {
+            pool.shutdownNow()
+        }
+
+        val restarted = ledger()
+        assertEquals("reserved", restarted.snapshot()?.status)
+        assertTrue(runCatching { restarted.reserve(request, sdkProposal()) }.isFailure)
+        val txId = "a".repeat(64)
+        val competing = testnetRequest("different terms")
+        assertEquals(request.id, competing.id)
+        assertTrue(runCatching { restarted.submitted(competing.approvedDigest, txId) }.isFailure)
+        assertTrue(runCatching { restarted.submitted(request.approvedDigest, "invalid") }.isFailure)
+        assertEquals("reserved", ledger().snapshot()?.status)
+        restarted.submitted(request.approvedDigest, txId)
+        assertTrue(runCatching { restarted.confirmed(request.approvedDigest, "b".repeat(64), 100) }.isFailure)
+        val confirmed = restarted.confirmed(request.approvedDigest, txId, 100)
+        assertEquals(confirmed, ledger().confirmed(request.approvedDigest, txId, 100))
+        assertTrue(runCatching { ledger().confirmed(request.approvedDigest, txId, 101) }.isFailure)
+        assertTrue(runCatching { ledger().reserve(request, sdkProposal()) }.isFailure)
+    }
+
+    @Test
+    fun expiredReservationAndFailedStorageCannotAuthorizeBroadcast() {
+        val request = testnetRequest()
+        val expired = MandateExecutionLedger({ null }, { throw AssertionError("Unexpected write") }, { now.plusSeconds(600) })
+        assertTrue(runCatching { expired.reserve(request, sdkProposal()) }.exceptionOrNull() is IllegalArgumentException)
+        val unavailable = MandateExecutionLedger({ null }, { error("Storage unavailable") }, { now })
+        assertTrue(runCatching { unavailable.reserve(request, sdkProposal()) }.isFailure)
+    }
+
+    private fun testnetRequest(purpose: String = legacy.purpose): MandateTestnetRequest {
+        val terms = legacy.copy(network = "testnet", recipient = "utest1fixture", purpose = purpose)
+        val payload = terms.copy(memo = MandateCommitment.effectiveMemo(terms, ByteArray(16)))
+        val approvals = listOf("alice", "bob").mapIndexed { index, name ->
+            val signer = Ed25519Signer()
+            val message = payload.signingBytes()
+            signer.init(true, Ed25519PrivateKeyParameters(secrets[index], 0))
+            signer.update(message, 0, message.size)
+            MandateApproval(name, Base64.getUrlEncoder().withoutPadding().encodeToString(signer.generateSignature()))
+        }
+        val document = MandateProposal.serialize(MandateDocument(payload, approvals))
+        return MandateTestnetRequest.verifyHistorical(document, policy.configuration())
+    }
+
     private fun sdkProposal() = MandateSdkProposal(legacy.amountZatoshi, 10_000, 1, "a".repeat(64))
 
     private fun signed(document: MandateDocument, key: ByteArray) =

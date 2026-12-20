@@ -32,3 +32,11 @@ All 424 Gradle tasks executed successfully with a populated cache. Translation v
 ## Reproduction
 
 Follow [Quick start](README.md#quick-start), the [fixture guide](DEMO.md) and [build instructions](BUILD.md). Use the [release page](https://github.com/muratkareem/mandate/releases/tag/hackathon-final-v1) for the exact source commit, assets and checksums. See [trust assumptions](docs/mandate/SECURITY.md) before interpreting the results.
+
+## Phase 13 candidate gate
+
+Record app and instrumentation build outcomes separately. For a claimed
+independent Testnet verification, capture the successful opt-in instrumentation
+result and fresh SDK report from the existing TXID. Keep missing viewing
+material and partial address correspondence visible. Keep the stable release
+and tag available until the candidate passes the native runtime walkthrough.

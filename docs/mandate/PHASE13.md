@@ -74,3 +74,27 @@ adb shell am instrument -w -e mandateTestnet true \
 The first test initializes a disposable Testnet SDK alias and checks its network, shielded receiver and network height. It erases the alias afterward and never uses the active wallet.
 
 For the funded experiment, select `MandateTestnetSdkTest#fundedUnsignedTestnetProposal` with `-e mandateFundedTestnet true`. It logs two disposable public Testnet addresses. Fund only the logged sender using free TAZ, independently approve a Testnet document for the logged recipient, then place the public policy and signed JSON in the matching alias files under the debug app's private no-backup directory. The test checks quorum and commitment, waits for shielded balance, and writes unsigned proposal evidence. Add `-e mandateSubmitTestnet true` only for an explicitly authorized disposable Testnet payment. It reserves before submission, records the TXID, waits for sender and recipient confirmations and matching recipient memo, then checks duplicate reservation. The encrypted disposable seeds remain on the test device for recovery. Pass `-e mandateFundedSession <session>` to resume; a submitted record skips proposal and send.
+
+### Recheck the existing Testnet settlement
+
+The historical Testnet run recorded 5,000,000 zatoshi (0.05 TAZ), TXID
+`fd9dac43190128e0f38270ab519b3d1ce61c80fa0968645cc3e8dc110e1571ad` at
+height `4765980`. The [public evidence bundle](evidence/phase13-testnet/)
+contains approved terms and local receipts. The CLI checks their consistency.
+The TXID and height in those files are claims from the historical run.
+
+To reproduce the chain observation without a new payment, provision the
+matching recipient UFVK privately on an isolated debug emulator with the
+public approved document and trusted policy. Run
+`MandateIndependentSettlementTest#verifyFromViewingKeyAndChain` with
+`mandateIndependentVerify=true`, the existing candidate TXID and a scan birthday
+before the transaction. See the [handoff](PHASE13_2_HANDOFF.md) for filenames.
+Check the instrumentation exit result and the newly generated report together.
+
+The schema 1 report records SDK observations from a fresh Testnet view-only
+scan via lightwalletd. It records net received amount, recovered memo digest,
+mined height, observed tip and depth. When available, SDK block time is tested
+against the signed authorization window. The default address derived from the
+UFVK binds the provisioned account to the signed recipient. The SDK cannot
+identify the exact incoming output address through this API, so exact address
+evidence is insufficient and settlement correspondence is partial.

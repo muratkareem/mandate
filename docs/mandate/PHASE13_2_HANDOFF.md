@@ -25,3 +25,14 @@ The public `hackathon-final-v1` tag remains unchanged.
 6. Run relevant JVM, Python and Android regressions, update `PHASE13.md`, and commit on this branch. Do not publish a new release without release gates.
 
 The previously verified Phase 13 Testnet payment evidence remains valid even if the new viewing-key verifier needs further work.
+
+## Finalization verification scope
+
+**BLOCKED — missing viewing material.** The previous isolated device and its
+`<session>-recipient.ufvk` were unavailable in the finalization workspace.
+Public `approved.json` and `policy.txt` must be provisioned as
+`<session>-approved.json` and `<session>-policy.txt` in no-backup storage.
+Pass `mandateExpectedTxid` explicitly or provision `<session>-execution.json`.
+The optional sender UFVK is unnecessary for the recipient-account check.
+No replacement payment is required. Read the fresh report only after a
+successful instrumentation run.

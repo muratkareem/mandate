@@ -19,3 +19,20 @@ The debug build trusts the [public policy](../../app/src/debug/assets/mandate-co
 Anyone with the document can read the decision. A compromised signer device, malicious file provider, screenshots, clipboard, backups and a compromised debug build are outside the protection of signatures. Do not enter real secrets in demo material. There is no global replay tracking, settlement proof, on-chain threshold spending or anonymity guarantee. No payment was executed in the release checks.
 
 The existing wallet selects Mainnet in the adapter, address validation, birthday and endpoint configuration. Changing the server alone would create inconsistent network assumptions. No Testnet wallet was provisioned. This release tests the application up to a zero-balance Send draft. It cannot attest to eventual receiver selection, fees or transaction privacy.
+
+## Phase 13 Testnet evidence boundary
+
+The isolated SDK experiment keeps its execution ledger in encrypted no-backup
+storage, scoped to the provisioned session and PIN level. The reservation is
+written before the SDK submission call. An uncertain outcome retains the
+reservation. Recovery requires the candidate to appear as confirmed outgoing
+and confirmed incoming with the approved amount and full memo before the
+recovered TXID advances the record. The guard relies on retained local state
+and a single Android process. It does not coordinate installations or constrain
+wallet spending elsewhere.
+
+Public preparation and execution receipts can be checked for consistency
+offline. A fresh recipient-UFVK scan requires separately provisioned private
+viewing material and relies on the Android SDK and Testnet endpoint. The
+exported report omits the viewing key and raw memo. Account correspondence is
+partial because the SDK does not expose the exact incoming output address.

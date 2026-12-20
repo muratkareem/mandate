@@ -2,20 +2,26 @@ package io.horizontalsystems.walletkit.modules.mandate
 
 import android.content.Context
 import com.google.gson.Gson
+import java.time.Instant
 
 /** A durable one-shot guard. An uncertain submission remains reserved until reconciled. */
-class MandateExecutionLedger(context: Context, session: String, level: Int) {
-    private val file: MandatePrivateFile
-    private val gson = Gson()
+class MandateExecutionLedger internal constructor(
+    private val readStored: () -> String?,
+    private val writeStored: (String) -> Unit,
+    private val now: () -> Instant,
+) {
+    constructor(context: Context, session: String, level: Int) : this(executionFile(context, session, level))
 
-    init {
-        require(Regex("mandate_funded_[a-f0-9]{16}").matches(session))
-        file = MandatePrivateFile(context, "execution-$session", level)
-    }
+    private constructor(file: MandatePrivateFile) : this(
+        { if (file.exists()) file.read() else null }, file::write, Instant::now,
+    )
+
+    private val gson = Gson()
 
     fun snapshot(): MandateExecutionRecord? = synchronized(lock) { read() }
 
     fun reserve(request: MandateTestnetRequest, proposal: MandateSdkProposal): MandateExecutionRecord = synchronized(lock) {
+        require(request.isAuthorizedAt(now()))
         require(proposal.matches(request.amountZatoshi))
         check(read() == null) { "Mandate execution already reserved; reconcile before any further action" }
         val record = MandateExecutionRecord(
@@ -37,23 +43,41 @@ class MandateExecutionLedger(context: Context, session: String, level: Int) {
     fun confirmed(digest: String, txId: String, height: Long): MandateExecutionRecord = synchronized(lock) {
         require(height > 0)
         val prior = checkNotNull(read())
-        check(prior.approvedDigest == digest && prior.txId == txId && prior.status == "submitted")
+        check(prior.approvedDigest == digest && prior.txId == txId)
+        if (prior.status == "confirmed") {
+            check(prior.confirmedHeight == height)
+            return@synchronized prior
+        }
+        check(prior.status == "submitted")
         prior.copy(status = "confirmed", confirmedHeight = height).also(::write)
     }
 
     private fun read(): MandateExecutionRecord? {
-        if (!file.exists()) return null
-        val record = gson.fromJson(file.read(), MandateExecutionRecord::class.java)
+        val stored = readStored() ?: return null
+        val record = checkNotNull(gson.fromJson(stored, MandateExecutionRecord::class.java))
         require(record.schema == 1 && record.network == "testnet")
-        require(record.status in setOf("reserved", "submitted", "confirmed"))
         require(Regex("[0-9a-f]{64}").matches(record.approvedDigest))
         require(Regex("[0-9a-f]{64}").matches(record.proposalDigest))
+        require(when (record.status) {
+            "reserved" -> record.txId == null && record.confirmedHeight == null
+            "submitted" -> record.txId?.matches(Regex("[0-9a-f]{64}")) == true && record.confirmedHeight == null
+            "confirmed" -> record.txId?.matches(Regex("[0-9a-f]{64}")) == true &&
+                (record.confirmedHeight ?: 0) > 0
+            else -> false
+        })
         return record
     }
 
-    private fun write(record: MandateExecutionRecord) = file.write(gson.toJson(record))
+    private fun write(record: MandateExecutionRecord) = writeStored(gson.toJson(record))
 
-    companion object { private val lock = Any() }
+    companion object {
+        private val lock = Any()
+
+        private fun executionFile(context: Context, session: String, level: Int): MandatePrivateFile {
+            require(Regex("mandate_funded_[a-f0-9]{16}").matches(session))
+            return MandatePrivateFile(context, "execution-$session", level)
+        }
+    }
 }
 
 data class MandateExecutionRecord(

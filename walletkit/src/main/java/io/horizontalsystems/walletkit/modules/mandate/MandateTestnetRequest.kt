@@ -12,9 +12,15 @@ class MandateTestnetRequest private constructor(private val payload: MandatePayl
     val commitment: String get() = checkNotNull(MandateCommitment.value(payload))
     val approvedDigest: String get() = MandateCommitment.approvedDigest(payload)
 
+    fun isAuthorizedAt(time: Instant): Boolean = time.epochSecond in payload.issuedAt until payload.expiresAt
+
     fun preparationReceipt(proposal: MandateSdkProposal): String = preparationReceipt(payload, proposal)
 
     companion object {
+        // Historical inspection verifies the signed terms before chain evidence supplies a block time.
+        fun verifyHistorical(document: String, trustedPolicy: String): MandateTestnetRequest =
+            verify(document, trustedPolicy, Instant.ofEpochSecond(decodeMandate(document).payload.issuedAt))
+
         fun verify(document: String, trustedPolicy: String, now: Instant): MandateTestnetRequest {
             val policy = MandatePolicy.parse(trustedPolicy)
             val result = MandateVerifier(policy, "testnet").verify(document, now)

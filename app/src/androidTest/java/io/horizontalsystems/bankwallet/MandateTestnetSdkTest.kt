@@ -147,14 +147,16 @@ class MandateTestnetSdkTest {
                 }
                 val trustedPolicy = policyFile.readText()
                 val document = documentFile.readText()
-                val approved = MandateTestnetRequest.verify(document, trustedPolicy, Instant.now())
-                assertEquals(recipientAddress, approved.recipient)
-                assertTrue(approved.amountZatoshi in 1..10_000_000)
-                val fresh = MandateTestnetRequest.verify(document, trustedPolicy, Instant.now())
-                assertEquals(approved.approvedDigest, fresh.approvedDigest)
                 val submit = InstrumentationRegistry.getArguments().getString("mandateSubmitTestnet") == "true"
                 val ledger = if (submit) MandateExecutionLedger(context, alias, App.userManager.currentUserLevelFlow.value) else null
                 var record = ledger?.snapshot()
+                val fresh = if (record == null) {
+                    MandateTestnetRequest.verify(document, trustedPolicy, Instant.now())
+                } else {
+                    MandateTestnetRequest.verifyHistorical(document, trustedPolicy)
+                }
+                assertEquals(recipientAddress, fresh.recipient)
+                assertTrue(fresh.amountZatoshi in 1..10_000_000)
                 var proposal: Proposal? = null
                 var evidence: MandateSdkProposal? = null
                 if (record == null) {
@@ -211,7 +213,7 @@ class MandateTestnetSdkTest {
                         }
                         check(record.approvedDigest == fresh.approvedDigest && record.recipient == fresh.recipient &&
                             record.amountZatoshi == fresh.amountZatoshi)
-                        if (record.txId == null) {
+                        val txId = record.txId ?: run {
                             // A killed process may lose the SDK result after broadcast. Search the
                             // unique signed memo before deciding whether the reservation can advance.
                             val recoveredId = withTimeoutOrNull(120_000) {
@@ -224,9 +226,8 @@ class MandateTestnetSdkTest {
                                 }.single { it.txId.txIdString().equals(recoveredId, true) }
                             }
                             check(recovered.isSentTransaction)
-                            record = executionLedger.submitted(fresh.approvedDigest, recoveredId)
+                            recoveredId
                         }
-                        val txId = record.txId ?: error("Submission uncertain: reservation remains locked")
                         val incoming = withTimeout(900_000) {
                             receiver.allTransactions.first { transactions ->
                                 transactions.any { it.txId.txIdString().equals(txId, true) &&
@@ -244,7 +245,8 @@ class MandateTestnetSdkTest {
                         }
                         assertTrue(outgoing.isSentTransaction)
                         val height = checkNotNull(incoming.minedHeight).value
-                        val confirmed = if (record.status == "confirmed") record else executionLedger.confirmed(fresh.approvedDigest, txId, height)
+                        if (record.txId == null) executionLedger.submitted(fresh.approvedDigest, txId)
+                        val confirmed = executionLedger.confirmed(fresh.approvedDigest, txId, height)
                         File(folder, "$alias-execution.json").writeText(com.google.gson.Gson().toJson(confirmed))
                         Log.i("MandateTestnet", "CONFIRMED tx=$txId height=$height recipientAmount=${incoming.netValue.value} memoMatched=true")
                         try {
