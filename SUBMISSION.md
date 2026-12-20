@@ -13,7 +13,6 @@ Use this full APK source commit for both entries. Record the published video URL
 | Full submission commit SHA | `59146207aabb9a1e83f2b7e69b47c15517d4cfa3` |
 | APK SHA-256 | `7b48ed07de3dd62cde3aa2164d69121bf97d418cadbe4761fd3ded0db6ee0997` |
 | Team | Anteiku · Muhammedkarim Murat and Nurzhas Temirbulat |
-| APK SHA-256 | `7b48ed07de3dd62cde3aa2164d69121bf97d418cadbe4761fd3ded0db6ee0997` |
 | Registration and demo | [Luma emails] · [Contact details] · [Published Telegram/video URL] |
 
 **Problem.** Community grant decisions often live in chat. A treasurer must translate a conversational agreement into a payment and later establish what members actually approved.
@@ -37,7 +36,6 @@ Use this full APK source commit for both entries. Record the published video URL
 | Full submission commit SHA | `59146207aabb9a1e83f2b7e69b47c15517d4cfa3` |
 | APK SHA-256 | `7b48ed07de3dd62cde3aa2164d69121bf97d418cadbe4761fd3ded0db6ee0997` |
 | Team | Anteiku · Muhammedkarim Murat and Nurzhas Temirbulat |
-| APK SHA-256 | `7b48ed07de3dd62cde3aa2164d69121bf97d418cadbe4761fd3ded0db6ee0997` |
 | Registration and demo | [Luma emails] · [Contact details] · [Published Telegram/video URL] |
 
 **Problem.** The wallet's Send flow has no record of which committee approved an allocation or which payment terms they reviewed.

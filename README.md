@@ -8,7 +8,7 @@ Community treasuries need to carry a grant decision from committee review into a
 Governance & Coordination · Unstoppable Open-Source Challenge
 
 **[Download Android APK](https://github.com/muratkareem/mandate/releases/download/mandate-launcher-final-v3/Mandate-android-debug.apk)** · **[Demo files](https://github.com/muratkareem/mandate/releases/download/mandate-launcher-final-v3/Mandate-examples.zip)** · **[Quick start](#quick-start)**
-[Architecture](#architecture) · [Security model](#security-model) · [Latest release](https://github.com/muratkareem/mandate/https://github.com/muratkareem/mandate/releases/tag/mandate-launcher-final-v3)
+[Architecture](#architecture) · [Security model](#security-model) · [Latest release](https://github.com/muratkareem/mandate/releases/tag/mandate-launcher-final-v3)
 
 **2-of-3 committee approval** · **129 JVM and CLI checks passed**
 Native Kotlin and Compose integration · SDK-backed shielded receiver checks · Independent Python/OpenSSL verifier
