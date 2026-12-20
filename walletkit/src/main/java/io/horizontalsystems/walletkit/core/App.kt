@@ -87,6 +87,7 @@ import io.horizontalsystems.walletkit.modules.backuplocal.fullbackup.BackupProvi
 import io.horizontalsystems.walletkit.modules.balance.BalanceViewTypeManager
 import io.horizontalsystems.walletkit.modules.chart.ChartIndicatorManager
 import io.horizontalsystems.walletkit.modules.contacts.ContactsRepository
+import io.horizontalsystems.walletkit.modules.mandate.MandatePrivateFile
 import io.horizontalsystems.walletkit.modules.market.favorites.MarketFavoritesMenuService
 import io.horizontalsystems.walletkit.modules.market.topplatforms.TopPlatformsRepository
 import io.horizontalsystems.walletkit.modules.multiswap.history.SwapRecordManager
@@ -326,7 +327,9 @@ abstract class App : CoreApp(), WorkConfiguration.Provider, ImageLoaderFactory {
 
         KeyStoreManager(
             keyAlias = "MASTER_KEY",
-            keyStoreCleaner = KeyStoreCleaner(localStorage, accountManager, walletManager),
+            keyStoreCleaner = KeyStoreCleaner(localStorage, accountManager, walletManager) {
+                MandatePrivateFile.clearAll(this)
+            },
             logger = AppLogger("key-store")
         ).apply {
             keyStoreManager = this

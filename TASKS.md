@@ -1,5 +1,19 @@
 # Mandate implementation plan
 
+## Phase 13 checkpoint
+
+- [x] Preserve main and `hackathon-final-v1`; implement in `codex/mandate-phase13`.
+- [x] Native proposals, device approval keys, explicit 2-of-3 policy provisioning, approval merge and export.
+- [x] Encrypted proposal library separated by PIN level, with exact approved grant totals.
+- [x] Versioned salted memo commitment, independent Kotlin/Python vectors and preparation receipt verification.
+- [x] Immutable preparation using the existing SDK with exact amount correspondence and separate fee.
+- [x] 31 Mandate JVM, 89 Zcash JVM and 5 CLI tests pass; Android APK builds.
+- [x] Fresh Android runtime round trip and isolated live Testnet SDK check.
+- [ ] Funded unsigned Testnet proposal. Faucet returned HTTP 429 `global_cap` twice.
+- [ ] Bound transaction execution, replay reconciliation and independently verified settlement.
+
+See [Phase 13 evidence and limitations](docs/mandate/PHASE13.md). The stable release links continue to target the verified fallback.
+
 Goal: create and independently sign a mandate, verify it in Unstoppable, and review immutable Zcash payment parameters.
 
 The Phase 6 brief supplies the requirements. MANDATE_SPEC.md was absent at implementation start. Scope is one locally provisioned 2-of-3 committee and one ZEC Mainnet review-only payment.

@@ -1,5 +1,7 @@
 # Mandate architecture and threat model
 
+This describes the stable `hackathon-final-v1` release. [Phase 13 trust configuration, sealed approval keys, saved proposals and unsigned preparation](PHASE13.md) extend this model in the development branch.
+
 ## Trust anchors
 
 The debug build trusts the [public policy](../../app/src/debug/assets/mandate-committee.txt). The demo committee ID is derived at provisioning from the first 24 hex characters of SHA-256 over the ordered raw public keys. The verifier trusts the bundled mapping itself. Compare the full keys out of band. Use unique policy IDs when rotating. The input has no authority to install a policy. The demonstration assumes an honest operator and distinct keys. Real deployments would require secure separate custody, authenticated distribution and revocation.

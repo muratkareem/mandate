@@ -13,6 +13,8 @@ Governance & Coordination · Unstoppable Open-Source Challenge
 **2-of-3 committee approval** · **111 tests passed in the verified release**
 Native Kotlin and Compose integration · SDK-backed shielded receiver checks · Independent Python/OpenSSL verifier
 
+> Phase 13 development adds native proposals, local committee keys and trust setup, approval merging, saved proposals, cryptographic memo commitments and immutable payment preparation with unsigned SDK proposal evidence. The links above continue to identify the verified Phase 12 release. [Phase 13 guide and limits](docs/mandate/PHASE13.md)
+
 ## The workshop grant
 
 A committee may agree to a payment in chat, while the treasurer must key in the payout in a wallet. Mandate binds the amount, recipient, memo, purpose and expiry into one signed decision so the treasurer can catch discrepancies before opening Send.

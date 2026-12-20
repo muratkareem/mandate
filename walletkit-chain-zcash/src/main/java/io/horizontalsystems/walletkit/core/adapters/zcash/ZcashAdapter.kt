@@ -73,11 +73,14 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.Instant
 import java.math.BigDecimal
+import java.security.MessageDigest
 import java.util.Date
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.max
 import kotlin.math.min
 import io.horizontalsystems.walletkit.entities.Account as WalletAccount
+import io.horizontalsystems.walletkit.modules.mandate.MandateSdkProposal
+import io.horizontalsystems.walletkit.modules.mandate.MandateUnsignedProposalSource
 
 class ZcashAdapter(
     context: Context,
@@ -85,7 +88,7 @@ class ZcashAdapter(
     restoreSettings: RestoreSettings,
     private val localStorage: ILocalStorage,
     lightWalletEndpoint: LightWalletEndpoint,
-) : IAdapter, IBalanceAdapter, IReceiveAdapter, ITransactionsAdapter, ISendZcashAdapter {
+) : IAdapter, IBalanceAdapter, IReceiveAdapter, ITransactionsAdapter, ISendZcashAdapter, MandateUnsignedProposalSource {
 
     private val accountBirthday: Long?
     private val existingWallet = localStorage.zcashAccountIds.contains(wallet.account.id)
@@ -547,6 +550,29 @@ class ZcashAdapter(
         return synchronizer.proposeFulfillingPaymentUri(
             zcashAccount,
             paymentUri,
+        )
+    }
+
+    override suspend fun prepareMandateProposal(amountZatoshi: Long, recipient: String, memo: String): MandateSdkProposal {
+        check(network == ZcashNetwork.Mainnet && synchronizer.network == network)
+        require(amountZatoshi > 0 && memo.isNotBlank() && memo.encodeToByteArray().size <= 512)
+        val proposal = createProposal(listOf(TransferOutput(BigDecimal.valueOf(amountZatoshi, 8), recipient, memo)))
+        // Do not return the proposal itself: the calling feature has preparation authority only.
+        val proposedAmount = proposal.totalPaymentAmount().value
+        val fee = proposal.totalFeeRequired().value
+        val count = proposal.transactionCount()
+        val serialized = proposal.toByteArray()
+        val digest = try {
+            MessageDigest.getInstance("SHA-256").digest(serialized)
+                .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        } finally {
+            serialized.fill(0)
+        }
+        return MandateSdkProposal(
+            amountZatoshi = proposedAmount,
+            feeZatoshi = fee,
+            transactionCount = count,
+            proposalDigest = digest,
         )
     }
 

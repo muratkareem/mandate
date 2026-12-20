@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import struct
 import unicodedata
 import subprocess
@@ -26,6 +27,8 @@ FIELDS = (
 # Public Orchard-only fixture from upstream ZcashNu8BridgeTest. Review only.
 RECIPIENT = "u1slqj8czntzrta99ttue9dt6v7xlsfpcg2fyr2ege088w6vzte9x7vk2368qm4yt7z7cfw9xa2lq0z5a92fjfuf7xue62r9wumul6udng"
 SPKI_ED25519 = bytes.fromhex("302a300506032b6570032100")
+COMMITMENT_PREFIX = "mandate:v1:"
+COMMITMENT_FORMAT = re.compile(r"mandate:v1:([0-9a-f]{32}):([0-9a-f]{64})\|(.*)", re.DOTALL)
 
 
 def openssl(*args):
@@ -87,6 +90,10 @@ def write_document(path, document):
 def create(args):
     committee, _ = policy()
     now = int(time.time())
+    if args.recipient is None:
+        if args.network != "mainnet":
+            raise ValueError("Testnet requires an explicit recipient")
+        args.recipient = RECIPIENT
     if not 1 <= args.zatoshi <= 2_100_000_000_000_000:
         raise ValueError("Amount is outside the ZEC supply bounds")
     if not 1 <= args.hours <= 720:
@@ -99,9 +106,12 @@ def create(args):
     if not 1 <= len(args.recipient) <= 1024 or any(not "!" <= char <= "~" for char in args.recipient):
         raise ValueError("Recipient must be a raw Zcash address")
     payload = dict(zip(FIELDS, (
-        1, uuid.uuid4().hex, committee, args.purpose, "ZEC", "mainnet", args.recipient,
+        1, uuid.uuid4().hex, committee, args.purpose, "ZEC", args.network, args.recipient,
         args.zatoshi, args.memo, now, now + args.hours * 3600, "review-only",
     ), strict=True))
+    if not args.legacy_memo:
+        payload["memo"] = effective_memo(payload, secrets.token_bytes(16))
+    validate(payload, committee, args.network)
     write_document(args.output, {"payload": payload, "approvals": []})
 
 
@@ -130,7 +140,30 @@ def signing_bytes(payload):
     return bytes(message)
 
 
-def validate(payload, committee):
+def effective_memo(payload, salt):
+    if len(salt) != 16:
+        raise ValueError("Commitment salt must contain 16 bytes")
+    digest = hashlib.sha256(b"unstoppable.mandate.commitment.v1\0" + salt + signing_bytes(payload)).hexdigest()
+    memo = f"{COMMITMENT_PREFIX}{salt.hex()}:{digest}|{payload['memo']}"
+    if len(memo.encode("utf-8")) > 512:
+        raise ValueError("Committed memo exceeds 512 bytes")
+    return memo
+
+
+def commitment(payload):
+    memo = payload["memo"]
+    if not memo.startswith(COMMITMENT_PREFIX):
+        return None
+    match = COMMITMENT_FORMAT.fullmatch(memo)
+    if not match:
+        raise ValueError("Malformed mandate commitment")
+    salt, digest, original = match.groups()
+    if effective_memo(dict(payload, memo=original), bytes.fromhex(salt)) != memo:
+        raise ValueError("Memo commitment does not match the approved terms")
+    return digest
+
+
+def validate(payload, committee, network="mainnet"):
     if not isinstance(payload, dict) or set(payload) != set(FIELDS):
         raise ValueError("Unexpected payload fields")
     for field in FIELDS:
@@ -141,8 +174,8 @@ def validate(payload, committee):
         re.fullmatch("[a-z0-9][a-z0-9-]{0,63}", payload[key]) for key in ("id", "committee")
     ):
         raise ValueError("Untrusted committee or invalid identifier")
-    if (payload["schema"], payload["asset"], payload["network"], payload["mode"]) != (1, "ZEC", "mainnet", "review-only"):
-        raise ValueError("Expected a Mainnet ZEC review-only document")
+    if network not in ("mainnet", "testnet") or (payload["schema"], payload["asset"], payload["network"], payload["mode"]) != (1, "ZEC", network, "review-only"):
+        raise ValueError(f"Expected a {network} ZEC review-only document")
     if not 1 <= payload["amountZatoshi"] <= 2_100_000_000_000_000:
         raise ValueError("Invalid zatoshi amount")
     start, end = payload["issuedAt"], payload["expiresAt"]
@@ -154,9 +187,10 @@ def validate(payload, committee):
         value = payload[name]
         if len(value.encode()) > limit or any(unicodedata.category(c) in ("Cc", "Cf") for c in value):
             raise ValueError(f"Invalid {name}")
+    commitment(payload)
 
 
-def checked(path, require_threshold=True):
+def checked(path, require_threshold=True, network="mainnet"):
     with path.open("rb") as stream:
         data = stream.read(16385)
     if len(data) > 16384:
@@ -165,7 +199,7 @@ def checked(path, require_threshold=True):
     if not isinstance(document, dict) or set(document) != {"payload", "approvals"}:
         raise ValueError("Unexpected document fields")
     committee, keys = policy()
-    validate(document["payload"], committee)
+    validate(document["payload"], committee, network)
     approvals = document["approvals"]
     if not isinstance(approvals, list) or len(approvals) > 3:
         raise ValueError("Invalid approval list")
@@ -192,7 +226,7 @@ def checked(path, require_threshold=True):
 
 
 def sign(args):
-    document = checked(args.input, require_threshold=False)
+    document = checked(args.input, require_threshold=False, network=args.network)
     payload, approvals = document["payload"], document["approvals"]
     if b64(public_key(args.signer)) != policy()[1][args.signer]:
         raise ValueError("Signing key does not match trusted committee")
@@ -209,36 +243,106 @@ def sign(args):
     write_document(args.output, document)
 
 
+def merge(args):
+    first, second = [checked(path, require_threshold=False, network=args.network)
+                     for path in (args.first, args.second)]
+    if first["payload"] != second["payload"]:
+        raise ValueError("Cannot merge approvals for different proposals")
+    approvals = {}
+    for approval in first["approvals"] + second["approvals"]:
+        name = approval["signer"]
+        if name in approvals and approvals[name] != approval:
+            raise ValueError("Conflicting signatures from the same signer")
+        approvals[name] = approval
+    write_document(args.output, dict(first, approvals=list(approvals.values())))
+
+
+def verify_preparation(document, receipt):
+    payload = document["payload"]
+    if not isinstance(receipt, dict):
+        raise ValueError("Expected a preparation receipt")
+    expected = {
+        "schema": 1, "mandateId": payload["id"], "committee": payload["committee"],
+        "network": payload["network"], "amountZatoshi": payload["amountZatoshi"],
+        "approvedDigest": hashlib.sha256(signing_bytes(payload)).hexdigest(),
+        "commitment": commitment(payload),
+    }
+    if set(receipt) != set(expected) | {"status", "feeZatoshi", "proposalDigest", "transactionCount"} or any(
+        type(receipt[key]) is not type(value) or receipt[key] != value for key, value in expected.items()
+    ):
+        raise ValueError("Preparation receipt does not match the approved terms")
+    status, fee = receipt["status"], receipt["feeZatoshi"]
+    digest, count = receipt["proposalDigest"], receipt["transactionCount"]
+    if status == "terms-prepared" and fee is None and digest is None and count is None:
+        return
+    if (status == "sdk-proposal-generated" and type(fee) is int and 0 <= fee <= 2_100_000_000_000_000
+            and isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest)
+            and type(count) is int and count > 0):
+        return
+    raise ValueError("Invalid preparation status or fee")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     global POLICY
-    parser.add_argument("--local", action="store_true", help="Use the independent local demo policy")
+    trust = parser.add_mutually_exclusive_group()
+    trust.add_argument("--local", action="store_true", help="Use the independent local demo policy")
+    trust.add_argument("--policy", type=Path, help="Use an independently trusted public committee policy")
+    parser.add_argument("--network", choices=("mainnet", "testnet"), default="mainnet",
+                        help="Expected network (offline governance verification only)")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init")
     commands.add_parser("verify").add_argument("input", type=Path)
+    commands.add_parser("inspect").add_argument("input", type=Path)
     new = commands.add_parser("create")
     new.add_argument("output", type=Path)
     new.add_argument("--purpose", required=True)
-    new.add_argument("--recipient", default=RECIPIENT)
+    new.add_argument("--recipient")
     new.add_argument("--zatoshi", required=True, type=int)
     new.add_argument("--hours", default=24, type=int)
     new.add_argument("--memo", default="")
+    new.add_argument("--legacy-memo", action="store_true", help="Keep an uncommitted memo as in Phase 12")
     approve = commands.add_parser("sign")
     approve.add_argument("input", type=Path)
     approve.add_argument("output", type=Path)
     approve.add_argument("--signer", required=True, choices=SIGNERS)
     approve.add_argument("--yes", action="store_true", help="approve explicitly for automated demo use")
+    combine = commands.add_parser("merge")
+    combine.add_argument("first", type=Path)
+    combine.add_argument("second", type=Path)
+    combine.add_argument("output", type=Path)
+    prepare = commands.add_parser("verify-preparation")
+    prepare.add_argument("input", type=Path)
+    prepare.add_argument("receipt", type=Path)
     args = parser.parse_args()
     if args.local:
         POLICY = LOCAL_POLICY
+    elif args.policy:
+        POLICY = args.policy
     try:
         if args.command == "init":
             init()
-        elif args.command == "verify":
-            result = checked(args.input)
-            print("Verified governance signatures:", len(result["approvals"]), "· Android checks the recipient")
+        elif args.command in ("verify", "inspect"):
+            result = checked(args.input, require_threshold=args.command == "verify", network=args.network)
+            payload = result["payload"]
+            print("Verified governance signatures:", len(result["approvals"]), "of 2 required")
+            print("Approved terms SHA-256:", hashlib.sha256(signing_bytes(payload)).hexdigest())
+            print("Memo commitment:", commitment(payload) or "absent")
+            print("No chain evidence checked")
         elif args.command == "create":
             create(args)
+        elif args.command == "merge":
+            merge(args)
+        elif args.command == "verify-preparation":
+            result = checked(args.input, network=args.network)
+            with args.receipt.open("rb") as stream:
+                raw = stream.read(16385)
+            if len(raw) > 16384:
+                raise ValueError("Preparation receipt exceeds 16 KiB")
+            receipt = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object)
+            verify_preparation(result, receipt)
+            print("Approved terms and receipt commitment match.")
+            print("Preparation status and fee are self-reported. No transaction or chain evidence verified.")
         else:
             sign(args)
     except (ValueError, TypeError, RecursionError, OSError, subprocess.CalledProcessError) as error:

@@ -7,8 +7,12 @@ internal class MandatePaymentReview private constructor(
     val payment: MandatePayload,
     val signers: List<String>,
     val members: List<String>,
+    private val signedDocument: String,
 ) {
     val approvalCount: Int = signers.size
+
+    fun reverify(policy: MandatePolicy, now: Instant): MandateResult =
+        MandateVerifier(policy, payment.network).verify(signedDocument, now)
 
     companion object {
         suspend fun prepare(
@@ -26,7 +30,7 @@ internal class MandatePaymentReview private constructor(
             if (payment.expiresAt <= clock().epochSecond) {
                 return MandatePreparation.Failed(MandateError.EXPIRED)
             }
-            return MandatePreparation.Ready(MandatePaymentReview(payment, verification.signers, verifier.committeeMembers))
+            return MandatePreparation.Ready(MandatePaymentReview(payment, verification.signers, verifier.committeeMembers, document))
         }
     }
 }

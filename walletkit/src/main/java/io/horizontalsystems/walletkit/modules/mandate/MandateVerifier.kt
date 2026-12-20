@@ -11,6 +11,7 @@ import java.io.DataOutputStream
 import java.io.IOException
 import java.io.StringReader
 import java.time.Instant
+import java.security.MessageDigest
 import java.util.Base64
 
 internal const val MAX_MANDATE_BYTES = 16_384
@@ -68,8 +69,24 @@ internal class MandatePolicy(val id: String, keys: Map<String, String>) {
 
     fun key(signer: String): ByteArray? = publicKeys[signer]?.copyOf()
 
+    fun publicKeyText(signer: String): String =
+        Base64.getUrlEncoder().withoutPadding().encodeToString(publicKeys.getValue(signer))
+
+    fun configuration(): String =
+        id + "\n" + memberIds.joinToString("") { "$it ${publicKeyText(it)}\n" }
+
     companion object {
         const val REQUIRED_APPROVALS = 2
+        val standardMembers = listOf("reviewer-a", "reviewer-b", "reviewer-c")
+
+        fun createCommittee(keys: Map<String, String>): MandatePolicy {
+            require(keys.keys == standardMembers.toSet())
+            val ordered = standardMembers.associateWith(keys::getValue)
+            val hash = MessageDigest.getInstance("SHA-256").apply {
+                ordered.values.forEach { update(decodeCanonical(it, 32)) }
+            }.digest().take(12).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+            return MandatePolicy("demo-$hash", ordered)
+        }
 
         fun parse(config: String): MandatePolicy {
             val lines = config.trimEnd().lines()
@@ -88,6 +105,7 @@ internal class MandatePolicy(val id: String, keys: Map<String, String>) {
 internal enum class MandateError {
     MALFORMED, SCHEMA, POLICY, ASSET, NETWORK, MODE, AMOUNT, TIME, EXPIRED,
     UNAUTHORIZED, DUPLICATE, SIGNATURE, THRESHOLD, RECIPIENT, SHIELDED, UNAVAILABLE,
+    COMMITMENT, DIFFERENT_PROPOSAL, PROPOSAL_MISMATCH,
 }
 
 internal sealed interface MandateResult {
@@ -95,10 +113,28 @@ internal sealed interface MandateResult {
     data class Verified internal constructor(val payload: MandatePayload, val signers: List<String>) : MandateResult
 }
 
+internal sealed interface MandateInspection {
+    data class Invalid(val error: MandateError) : MandateInspection
+    data class Valid(val document: MandateDocument) : MandateInspection {
+        val signers get() = document.approvals.map { it.signer }
+        val quorum get() = signers.size >= MandatePolicy.REQUIRED_APPROVALS
+    }
+}
+
 internal class MandateVerifier(private val policy: MandatePolicy, private val walletNetwork: String) {
     val committeeMembers: List<String> get() = policy.memberIds
 
-    fun verify(input: String, now: Instant): MandateResult {
+    fun verify(input: String, now: Instant): MandateResult = when (val inspection = inspect(input, now)) {
+        is MandateInspection.Invalid -> MandateResult.Rejected(inspection.error)
+        is MandateInspection.Valid -> if (inspection.quorum) {
+            MandateResult.Verified(inspection.document.payload, inspection.signers)
+        } else {
+            MandateResult.Rejected(MandateError.THRESHOLD)
+        }
+    }
+
+    // Partial proposals may be reviewed and collected, but only verify() authorizes preparation.
+    fun inspect(input: String, now: Instant): MandateInspection {
         val document = try {
             decodeMandate(input)
         } catch (_: IllegalArgumentException) {
@@ -124,10 +160,10 @@ internal class MandateVerifier(private val policy: MandatePolicy, private val wa
             else -> null
         }
         if (error != null) return rejected(error)
+        if (!MandateCommitment.isValid(payload)) return rejected(MandateError.COMMITMENT)
 
         val signed = payload.signingBytes()
         val seen = mutableSetOf<String>()
-        val signers = mutableListOf<String>()
         for (approval in document.approvals) {
             val key = policy.key(approval.signer) ?: return rejected(MandateError.UNAUTHORIZED)
             if (!seen.add(Base64.getUrlEncoder().withoutPadding().encodeToString(key))) {
@@ -142,17 +178,12 @@ internal class MandateVerifier(private val policy: MandatePolicy, private val wa
             verifier.init(false, Ed25519PublicKeyParameters(key, 0))
             verifier.update(signed, 0, signed.size)
             if (!verifier.verifySignature(signature)) return rejected(MandateError.SIGNATURE)
-            signers.add(approval.signer)
         }
 
-        return if (signers.size >= MandatePolicy.REQUIRED_APPROVALS) {
-            MandateResult.Verified(payload, signers.toList())
-        } else {
-            rejected(MandateError.THRESHOLD)
-        }
+        return MandateInspection.Valid(document)
     }
 
-    private fun rejected(error: MandateError) = MandateResult.Rejected(error)
+    private fun rejected(error: MandateError) = MandateInspection.Invalid(error)
 }
 
 private fun decodeCanonical(value: String, size: Int): ByteArray {

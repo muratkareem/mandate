@@ -2368,10 +2368,10 @@
     <string name="Mandate_Verification" translatable="false">Verification</string>
     <string name="Mandate_Review" translatable="false">Review payment</string>
     <string name="Mandate_HomeHeading" translatable="false">Collective spending approvals</string>
-    <string name="Mandate_HomeBody" translatable="false">Import a signed mandate to check committee approvals and review the proposed Zcash payment.</string>
+    <string name="Mandate_HomeBody" translatable="false">Create or import a mandate to check committee approvals and prepare the proposed Zcash payment.</string>
     <string name="Mandate_Demo" translatable="false">Demo committee  ·  Review only</string>
-    <string name="Mandate_ImportHeading" translatable="false">Signed mandate file</string>
-    <string name="Mandate_ImportBody" translatable="false">Choose the JSON file from your committee. This wallet checks the signatures and payment details on your device.</string>
+    <string name="Mandate_ImportHeading" translatable="false">Mandate proposal file</string>
+    <string name="Mandate_ImportBody" translatable="false">Choose a JSON proposal from your committee. The wallet checks approvals and payment details on your device.</string>
     <string name="Mandate_ImportAnother" translatable="false">Import another mandate</string>
     <string name="Mandate_Choose" translatable="false">Choose mandate file</string>
     <string name="Mandate_Checking" translatable="false">Checking mandate</string>
@@ -2395,7 +2395,7 @@
     <string name="Mandate_Reference" translatable="false">Mandate ID</string>
     <string name="Mandate_ErrorFormat" translatable="false">Choose a complete, valid mandate JSON file (up to 16 KB).</string>
     <string name="Mandate_ErrorSchema" translatable="false">This version of Mandate cannot read that schema.</string>
-    <string name="Mandate_ErrorPolicy" translatable="false">The mandate or signer is outside the trusted demo committee.</string>
+    <string name="Mandate_ErrorPolicy" translatable="false">The mandate or signer is outside the trusted committee.</string>
     <string name="Mandate_ErrorPayment" translatable="false">This wallet accepts review-only mandates for ZEC on its configured network.</string>
     <string name="Mandate_ErrorAmount" translatable="false">The amount is outside the allowed range.</string>
     <string name="Mandate_ErrorTime" translatable="false">The approvals have expired or their validity period is invalid.</string>
@@ -2403,5 +2403,59 @@
     <string name="Mandate_ErrorSignature" translatable="false">A signature does not match the payment details or signer.</string>
     <string name="Mandate_ErrorRecipient" translatable="false">The recipient cannot receive a Zcash payment from this wallet.</string>
     <string name="Mandate_ErrorShielded" translatable="false">A supported shielded receiver and compatible memo are required.</string>
-    <string name="Mandate_ErrorUnavailable" translatable="false">Enable ZEC in the active wallet and use a build with the demo committee configured.</string>
+    <string name="Mandate_ErrorUnavailable" translatable="false">Enable ZEC in the active wallet and check the trusted committee.</string>
+    <string name="Mandate_NewProposal">New proposal</string>
+    <string name="Mandate_Proposal">Proposal details</string>
+    <string name="Mandate_CreateProposal">Create proposal</string>
+    <string name="Mandate_NewProposalInfo">Create a ZEC payment for committee approval.</string>
+    <string name="Mandate_ProposalAmount">Amount (ZEC)</string>
+    <string name="Mandate_ValidityHours">Validity (1–720 hours)</string>
+    <string name="Mandate_CommitmentInfo">The signed memo will include a unique commitment. The full memo is limited to 512 UTF-8 bytes.</string>
+    <string name="Mandate_WaitingApprovals">Waiting for approvals</string>
+    <string name="Mandate_ApprovalKeyInfo">Use a dedicated committee approval key from the trusted policy. Each member should use a separate device or custody.</string>
+    <string name="Mandate_ApprovalKeyError">The approval key is unavailable or does not match the trusted committee.</string>
+    <string name="Mandate_ApproveAs">Approve as %1$s</string>
+    <string name="Mandate_ImportApprovalKey">Import Ed25519 approval key</string>
+    <string name="Mandate_MergeApprovals">Merge approvals from file</string>
+    <string name="Mandate_ExportProposal">Export proposal JSON</string>
+    <string name="Mandate_Exported">Proposal file saved.</string>
+    <string name="Mandate_ExportError">Could not save the proposal.</string>
+    <string name="Mandate_BoundPrepare">Prepare approved payment</string>
+    <string name="Mandate_BoundNotice">Preparation rechecks approvals and uses only the signed terms. A funded wallet may produce an unsigned SDK proposal.</string>
+    <string name="Mandate_BoundPrepared">Approved terms prepared · SDK proposal unavailable · payment not sent</string>
+    <string name="Mandate_SdkProposal">Unsigned SDK proposal generated and discarded · payment not sent</string>
+    <string name="Mandate_ProposalFee">Estimated network fee %1$s ZEC</string>
+    <string name="Mandate_ApprovedDigest">Approved terms SHA-256</string>
+    <string name="Mandate_ErrorCommitment">The memo commitment does not match the payment terms.</string>
+    <string name="Mandate_ErrorDifferentProposal">Approvals belong to a different proposal.</string>
+    <string name="Mandate_Committee">Committee</string>
+    <string name="Mandate_TrustedCommittee">Trusted committee</string>
+    <string name="Mandate_ExportCommittee">Export public committee policy</string>
+    <string name="Mandate_ImportCommittee">Import public committee policy</string>
+    <string name="Mandate_CommitteeError">The committee policy is invalid or unavailable.</string>
+    <string name="Mandate_DeviceKey">Device approval key</string>
+    <string name="Mandate_DeviceKeyInfo">Generate a key on this device and share only its public key with the committee.</string>
+    <string name="Mandate_GenerateKey">Generate approval key</string>
+    <string name="Mandate_ConfigureCommittee">Configure a 2-of-3 committee</string>
+    <string name="Mandate_PublicKey">Ed25519 public key</string>
+    <string name="Mandate_ReviewCommittee">Review committee policy</string>
+    <string name="Mandate_TrustCommittee">Trust this committee</string>
+    <string name="Mandate_UseDemoCommittee">Review bundled demo committee</string>
+    <string name="Mandate_CommitteeTrustInfo">Collect three distinct public keys. Proposals cannot change the trusted committee.</string>
+    <string name="Mandate_CommitteeConfirmInfo">Compare all three public keys with the members through an independent channel before trusting. This switches the active committee.</string>
+    <string name="Mandate_ExportPreparation">Export preparation receipt</string>
+    <string name="Mandate_PreparationSaved">Preparation receipt saved.</string>
+    <string name="Mandate_ReceiptExportError">Could not save the preparation receipt.</string>
+    <string name="Mandate_Library">Saved proposals</string>
+    <string name="Mandate_SaveProposal">Save proposal locally</string>
+    <string name="Mandate_ProposalSaved">Proposal saved on this device.</string>
+    <string name="Mandate_LibraryError">Saved proposals could not be accessed or updated.</string>
+    <string name="Mandate_ApprovedTotal">Active approved grants %1$s ZEC</string>
+    <string name="Mandate_LibraryInfo">Local records of verified approvals. Payment status is unknown.</string>
+    <string name="Mandate_NoProposals">No saved proposals yet.</string>
+    <string name="Mandate_RemoveProposal">Remove saved copy</string>
+    <string name="Mandate_RemoveProposalInfo">This removes the local saved copy. Exported documents remain available.</string>
+    <string name="Mandate_CommitteeQuorum">2-of-3 committee · Payment preparation</string>
+    <string name="Mandate_ErrorProposalMismatch">The SDK proposal does not match the approved payment.</string>
+    <string name="Mandate_ErrorProposalInput">Check the amount, purpose, recipient, validity and memo length.</string>
 </resources>

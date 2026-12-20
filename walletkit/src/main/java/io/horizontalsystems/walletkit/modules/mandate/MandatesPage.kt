@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.horizontalsystems.marketkit.models.BlockchainType
 import io.horizontalsystems.walletkit.R
@@ -53,54 +54,74 @@ import kotlinx.serialization.Serializable
 import java.io.IOException
 import java.time.Instant
 
-private const val COMMITTEE_ASSET = "mandate-committee.txt"
-
 @Serializable
 data object MandatesPage : HSPage() {
     @Composable
     override fun GetContent(navigation: HSNavigation) {
-        MandatesScreen(navigation) { navigation.removeLastOrNull() }
+        val level by App.userManager.currentUserLevelFlow.collectAsStateWithLifecycle()
+        key(level) {
+            MandatesScreen(navigation, level) { navigation.removeLastOrNull() }
+        }
     }
 }
 
 internal enum class MandateScreen {
-    HOME, IMPORT, RESULT, REVIEW,
+    HOME, IMPORT, RESULT, REVIEW, CREATE, PROPOSAL, COMMITTEE, LIBRARY,
 }
 
 // Navigation-entry scoped. Keep review data in memory only, never in saved state.
 internal class MandateReviewState : ViewModel() {
     internal val preparation = mutableStateOf<MandatePreparation?>(null)
     internal val screen = mutableStateOf(MandateScreen.HOME)
+    internal val proposal = mutableStateOf<MandateDocument?>(null)
+    internal val fromProposal = mutableStateOf(false)
 }
 
 @Composable
-private fun MandatesScreen(navigation: HSNavigation, onClose: () -> Unit) {
+private fun MandatesScreen(navigation: HSNavigation, userLevel: Int, onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val state = viewModel<MandateReviewState>()
+    val state = viewModel<MandateReviewState>(key = "mandate-$userLevel")
     var screen by state.screen
     var preparation by state.preparation
+    var proposal by state.proposal
+    var fromProposal by state.fromProposal
+    var bound by remember { mutableStateOf<MandateBoundResult?>(null) }
     var checking by remember { mutableStateOf(false) }
+    var policy by remember { mutableStateOf(MandateCommittee.active(context)) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null && !checking) {
             checking = true
             scope.launch {
                 try {
-                    preparation = withContext(Dispatchers.IO) {
+                    val currentPolicy = policy
+                    val inspection = withContext(Dispatchers.IO) {
                         val text = context.contentResolver.readMandate(uri)
-                            ?: return@withContext MandatePreparation.Failed(MandateError.MALFORMED)
-                        val policy = try {
-                            context.assets.open(COMMITTEE_ASSET).bufferedReader().use { MandatePolicy.parse(it.readText()) }
-                        } catch (_: IOException) {
-                            return@withContext MandatePreparation.Failed(MandateError.UNAVAILABLE)
-                        } catch (_: IllegalArgumentException) {
-                            return@withContext MandatePreparation.Failed(MandateError.UNAVAILABLE)
-                        }
-                        // Unstoppable 0.53.4 fixes its Zcash adapter and validator to Mainnet.
-                        MandatePaymentReview.prepare(MandateVerifier(policy, "mainnet"), text, Instant::now, ::validateZcash)
+                            ?: return@withContext MandateInspection.Invalid(MandateError.MALFORMED)
+                        val trusted = currentPolicy ?: return@withContext MandateInspection.Invalid(MandateError.UNAVAILABLE)
+                        MandateVerifier(trusted, "mainnet").inspect(text, Instant.now())
                     }
-                    screen = MandateScreen.RESULT
+                    when (inspection) {
+                        is MandateInspection.Invalid -> {
+                            preparation = MandatePreparation.Failed(inspection.error)
+                            screen = MandateScreen.RESULT
+                        }
+                        is MandateInspection.Valid -> {
+                            proposal = inspection.document
+                            if (inspection.quorum) {
+                                val trusted = checkNotNull(currentPolicy)
+                                preparation = withContext(Dispatchers.IO) {
+                                    MandatePaymentReview.prepare(MandateVerifier(trusted, "mainnet"),
+                                        MandateProposal.serialize(inspection.document), Instant::now, ::validateZcash)
+                                }
+                                fromProposal = false
+                                screen = MandateScreen.RESULT
+                            } else {
+                                screen = MandateScreen.PROPOSAL
+                            }
+                        }
+                    }
                 } finally {
                     checking = false
                 }
@@ -116,8 +137,12 @@ private fun MandatesScreen(navigation: HSNavigation, onClose: () -> Unit) {
                 return
             }
             MandateScreen.IMPORT -> MandateScreen.HOME
-            MandateScreen.RESULT -> MandateScreen.IMPORT
-            MandateScreen.REVIEW -> MandateScreen.RESULT
+            MandateScreen.RESULT -> if (fromProposal) MandateScreen.PROPOSAL else MandateScreen.IMPORT
+            MandateScreen.REVIEW -> {
+                bound = null
+                MandateScreen.RESULT
+            }
+            MandateScreen.CREATE, MandateScreen.PROPOSAL, MandateScreen.COMMITTEE, MandateScreen.LIBRARY -> MandateScreen.HOME
         }
     }
 
@@ -127,6 +152,10 @@ private fun MandatesScreen(navigation: HSNavigation, onClose: () -> Unit) {
         MandateScreen.IMPORT -> R.string.Mandate_Import
         MandateScreen.RESULT -> R.string.Mandate_Verification
         MandateScreen.REVIEW -> R.string.Mandate_Review
+        MandateScreen.CREATE -> R.string.Mandate_NewProposal
+        MandateScreen.PROPOSAL -> R.string.Mandate_Proposal
+        MandateScreen.COMMITTEE -> R.string.Mandate_Committee
+        MandateScreen.LIBRARY -> R.string.Mandate_Library
     }
     val scrollState = key(screen) { rememberScrollState() }
     HSScaffold(title = stringResource(title), onBack = ::back) {
@@ -141,7 +170,31 @@ private fun MandatesScreen(navigation: HSNavigation, onClose: () -> Unit) {
             when (screen) {
                 MandateScreen.HOME -> {
                     MandateHome()
-                    MandateButton(R.string.Mandate_Import) { screen = MandateScreen.IMPORT }
+                    MandateButton(R.string.Mandate_Import) {
+                        proposal = null
+                        fromProposal = false
+                        screen = MandateScreen.IMPORT
+                    }
+                    HSButton(
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                        title = stringResource(R.string.Mandate_NewProposal),
+                        variant = ButtonVariant.Secondary,
+                        enabled = policy != null,
+                        onClick = { screen = MandateScreen.CREATE },
+                    )
+                    HSButton(
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                        title = stringResource(R.string.Mandate_Committee),
+                        variant = ButtonVariant.Secondary,
+                        onClick = { screen = MandateScreen.COMMITTEE },
+                    )
+                    HSButton(
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                        title = stringResource(R.string.Mandate_Library),
+                        variant = ButtonVariant.Secondary,
+                        enabled = policy != null,
+                        onClick = { screen = MandateScreen.LIBRARY },
+                    )
                 }
                 MandateScreen.IMPORT -> {
                     MandateImport()
@@ -160,13 +213,26 @@ private fun MandatesScreen(navigation: HSNavigation, onClose: () -> Unit) {
                             if (Instant.now().epochSecond >= result.review.payment.expiresAt) {
                                 preparation = MandatePreparation.Failed(MandateError.EXPIRED)
                             } else {
+                                bound = null
                                 screen = MandateScreen.REVIEW
                             }
+                        }
+                        if (proposal != null) {
+                            HSButton(
+                                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                                title = stringResource(R.string.Mandate_Proposal),
+                                variant = ButtonVariant.Secondary,
+                                onClick = { screen = MandateScreen.PROPOSAL },
+                            )
                         }
                     }
                     is MandatePreparation.Failed -> {
                         MandateRejected(result.error.messageId())
-                        MandateButton(R.string.Mandate_ImportAnother) { screen = MandateScreen.IMPORT }
+                        MandateButton(R.string.Mandate_ImportAnother) {
+                            proposal = null
+                            fromProposal = false
+                            screen = MandateScreen.IMPORT
+                        }
                     }
                     null -> Unit
                 }
@@ -174,12 +240,53 @@ private fun MandatesScreen(navigation: HSNavigation, onClose: () -> Unit) {
                     val review = (preparation as? MandatePreparation.Ready)?.review ?: return@Column
                     MandatePrepared(review)
                     val payment = review.payment
+                    MandateSecondaryText(R.string.Mandate_BoundNotice)
+                    HSButton(
+                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                        title = stringResource(R.string.Mandate_BoundPrepare),
+                        enabled = !checking && policy != null,
+                        loadingIndicator = checking,
+                        onClick = {
+                            val trusted = policy ?: return@HSButton
+                            if (checking) return@HSButton
+                            checking = true
+                            bound = null
+                            scope.launch {
+                                try {
+                                    val wallet = activeZcashWallet()
+                                    val adapter = wallet?.let { App.adapterManager.getAdapterForWallet<IAdapter>(it) }
+                                    val result = if (wallet == null || adapter == null) {
+                                        MandateBoundResult.Rejected(MandateError.UNAVAILABLE)
+                                    } else withContext(Dispatchers.IO) {
+                                        prepareBoundPayment(review, trusted, Instant::now, ::validateZcash) {
+                                            estimateMandateProposal(wallet, it)
+                                        }
+                                    }
+                                    if (App.lockGate.isLocked || navigation.lastOrNull() != MandatesPage ||
+                                        lifecycle.currentState != Lifecycle.State.RESUMED) return@launch
+                                    bound = if (wallet != activeZcashWallet() ||
+                                        (wallet != null && adapter !== App.adapterManager.getAdapterForWallet<IAdapter>(wallet))
+                                    ) MandateBoundResult.Rejected(MandateError.UNAVAILABLE) else result
+                                } finally {
+                                    checking = false
+                                }
+                            }
+                        },
+                    )
+                    when (val result = bound) {
+                        is MandateBoundResult.Prepared -> {
+                            policy?.let { MandatePreparationReceipt(result, review, it) }
+                        }
+                        is MandateBoundResult.Rejected -> MandateErrorText(result.error.messageId())
+                        null -> Unit
+                    }
                     // Native Send drops whitespace-only memos. Never silently change signed text.
                     if (payment.memo.isEmpty() || payment.memo.isNotBlank()) {
                         DraftNotice()
                         HSButton(
                             modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                             title = stringResource(R.string.Mandate_Draft),
+                            variant = ButtonVariant.Secondary,
                             enabled = !checking,
                             loadingIndicator = checking,
                             onClick = {
@@ -224,6 +331,54 @@ private fun MandatesScreen(navigation: HSNavigation, onClose: () -> Unit) {
                         onClick = onClose,
                     )
                 }
+                MandateScreen.CREATE -> {
+                    val trusted = policy
+                    if (trusted != null) {
+                        MandateProposalForm(trusted) {
+                            proposal = it
+                            fromProposal = true
+                            screen = MandateScreen.PROPOSAL
+                        }
+                    }
+                }
+                MandateScreen.PROPOSAL -> {
+                    val document = proposal ?: return@Column
+                    val trusted = policy ?: return@Column
+                    MandateProposalDetails(navigation, trusted, document, onChanged = { proposal = it }, onReview = {
+                        if (!checking) {
+                            checking = true
+                            scope.launch {
+                                try {
+                                    preparation = withContext(Dispatchers.IO) {
+                                        MandatePaymentReview.prepare(MandateVerifier(trusted, "mainnet"),
+                                            MandateProposal.serialize(document), Instant::now, ::validateZcash)
+                                    }
+                                    fromProposal = true
+                                    screen = MandateScreen.RESULT
+                                } finally {
+                                    checking = false
+                                }
+                            }
+                        }
+                    })
+                }
+                MandateScreen.COMMITTEE -> {
+                    MandateCommitteeScreen(policy) {
+                        policy = it
+                        proposal = null
+                        preparation = null
+                        bound = null
+                    }
+                }
+                MandateScreen.LIBRARY -> {
+                    policy?.let { trusted ->
+                        MandateLibraryScreen(trusted) {
+                            proposal = it
+                            fromProposal = true
+                            screen = MandateScreen.PROPOSAL
+                        }
+                    }
+                }
             }
         }
     }
@@ -238,7 +393,7 @@ private fun MandateButton(label: Int, onClick: () -> Unit) {
     )
 }
 
-private fun ContentResolver.readMandate(uri: Uri): String? = try {
+internal fun ContentResolver.readMandate(uri: Uri): String? = try {
     openInputStream(uri)?.use { input ->
         val bytes = ByteArray(MAX_MANDATE_BYTES + 1)
         var size = 0
@@ -254,12 +409,14 @@ private fun ContentResolver.readMandate(uri: Uri): String? = try {
     null
 } catch (_: SecurityException) {
     null
+} catch (_: IllegalArgumentException) {
+    null
 }
 
-private fun activeZcashWallet() =
+internal fun activeZcashWallet() =
     App.walletManager.activeWallets.firstOrNull { it.token.blockchainType == BlockchainType.Zcash }
 
-private suspend fun validateZcash(recipient: String, memo: String): MandateError? {
+internal suspend fun validateZcash(recipient: String, memo: String): MandateError? {
     val chain = BlockchainType.Zcash
     val wallet = activeZcashWallet() ?: return MandateError.UNAVAILABLE
     if (App.adapterManager.getAdapterForWallet<IAdapter>(wallet) == null) return MandateError.UNAVAILABLE
@@ -304,7 +461,7 @@ internal suspend fun checkRecipientMemo(memo: String, supportForRecipient: suspe
     }
 }
 
-private fun MandateError.messageId(): Int = when (this) {
+internal fun MandateError.messageId(): Int = when (this) {
     MandateError.MALFORMED -> R.string.Mandate_ErrorFormat
     MandateError.SCHEMA -> R.string.Mandate_ErrorSchema
     MandateError.POLICY, MandateError.UNAUTHORIZED -> R.string.Mandate_ErrorPolicy
@@ -316,4 +473,7 @@ private fun MandateError.messageId(): Int = when (this) {
     MandateError.RECIPIENT -> R.string.Mandate_ErrorRecipient
     MandateError.SHIELDED -> R.string.Mandate_ErrorShielded
     MandateError.UNAVAILABLE -> R.string.Mandate_ErrorUnavailable
+    MandateError.COMMITMENT -> R.string.Mandate_ErrorCommitment
+    MandateError.DIFFERENT_PROPOSAL -> R.string.Mandate_ErrorDifferentProposal
+    MandateError.PROPOSAL_MISMATCH -> R.string.Mandate_ErrorProposalMismatch
 }

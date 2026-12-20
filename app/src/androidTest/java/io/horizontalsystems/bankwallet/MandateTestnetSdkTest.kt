@@ -1,0 +1,159 @@
+package io.horizontalsystems.bankwallet
+
+import android.util.Log
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import cash.z.ecc.android.sdk.Synchronizer
+import cash.z.ecc.android.sdk.WalletInitMode
+import cash.z.ecc.android.sdk.internal.jni.RustBackend
+import cash.z.ecc.android.sdk.model.AccountCreateSetup
+import cash.z.ecc.android.sdk.model.BlockHeight
+import cash.z.ecc.android.sdk.model.FirstClassByteArray
+import cash.z.ecc.android.sdk.model.ZcashNetwork
+import cash.z.ecc.android.sdk.model.Zatoshi
+import cash.z.ecc.android.sdk.model.Zip32AccountIndex
+import cash.z.ecc.android.sdk.tool.DerivationTool
+import co.electriccoin.lightwallet.client.model.LightWalletEndpoint
+import io.horizontalsystems.walletkit.core.App
+import io.horizontalsystems.walletkit.modules.mandate.MandateTestnetRequest
+import io.horizontalsystems.walletkit.modules.mandate.MandateSdkProposal
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.security.SecureRandom
+import java.security.MessageDigest
+import java.time.Instant
+import java.util.Base64
+import java.io.File
+import java.util.UUID
+
+/** Opt-in live Testnet check. Uses a disposable SDK alias, never the application's wallets. */
+@RunWith(AndroidJUnit4::class)
+class MandateTestnetSdkTest {
+    @Test
+    fun isolatedTestnetWalletHasShieldedReceiverAndNetworkHeight() = runBlocking {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("mandateTestnet") == "true")
+        val context = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+        val network = ZcashNetwork.Testnet
+        val alias = "mandate_testnet_" + UUID.randomUUID().toString().replace("-", "").take(16)
+        val seed = ByteArray(32).also(SecureRandom()::nextBytes)
+        try {
+            val endpoint = LightWalletEndpoint("testnet.lwd.zfnd.org", 443, true)
+            val birthday = BlockHeight.ofLatestCheckpoint(context, network)
+            val wallet = withTimeout(90_000) {
+                Synchronizer.new(
+                    alias = alias, birthday = birthday, context = context, lightWalletEndpoint = endpoint,
+                    setup = AccountCreateSetup("Mandate isolated testnet", null, FirstClassByteArray(seed)),
+                    walletInitMode = WalletInitMode.NewWallet, zcashNetwork = network,
+                    isTorEnabled = false, isExchangeRateEnabled = false,
+                )
+            }
+            wallet.use {
+                assertEquals(network, wallet.network)
+                val account = withTimeout(90_000) { wallet.accountsFlow.filterNotNull().first { it.isNotEmpty() }.first() }
+                val address = wallet.getUnifiedAddress(account)
+                assertTrue(address.startsWith("utest1"))
+                RustBackend.loadLibrary()
+                val shielded = RustBackend.orchardOnlyUnifiedAddress(address)
+                assertNotNull(shielded)
+                assertTrue(checkNotNull(shielded).startsWith("utest1"))
+                val height = withTimeout(90_000) { wallet.networkHeight.filterNotNull().first { it.value >= 4_726_000 } }
+                Log.i("MandateTestnet", "Verified SDK Testnet network, live height ${height.value}, Orchard receiver")
+            }
+        } finally {
+            seed.fill(0)
+            Synchronizer.erase(context, network, alias)
+        }
+        Unit
+    }
+
+    /**
+     * Manual funded experiment. A host operator provisions one public Testnet faucet claim
+     * and supplies independently signed payment terms to the private test directory.
+     * The test never signs the SDK proposal or broadcasts it.
+     */
+    @Test
+    fun fundedUnsignedTestnetProposal() = runBlocking {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("mandateFundedTestnet") == "true")
+        val context = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+        val network = ZcashNetwork.Testnet
+        val folder = context.noBackupFilesDir
+        val existingSession = InstrumentationRegistry.getArguments().getString("mandateFundedSession")
+        val alias = existingSession ?: "mandate_funded_" + UUID.randomUUID().toString().replace("-", "").take(16)
+        require(Regex("mandate_funded_[a-f0-9]{16}").matches(alias))
+        fun seed(name: String): ByteArray = if (existingSession != null) {
+            Base64.getDecoder().decode(App.encryptionManager.decrypt(File(folder, "$alias-$name.key").readText()))
+                .also { require(it.size == 32) }
+        } else ByteArray(32).also(SecureRandom()::nextBytes)
+        val senderSeed = seed("sender")
+        val recipientSeed = seed("recipient")
+        val documentFile = File(folder, "$alias-approved.json")
+        val policyFile = File(folder, "$alias-policy.txt")
+        try {
+            val endpoint = LightWalletEndpoint("testnet.lwd.zfnd.org", 443, true)
+            val birthday = BlockHeight.ofLatestCheckpoint(context, network)
+            val wallet = withTimeout(90_000) {
+                Synchronizer.new(alias = alias, birthday = birthday, context = context,
+                    lightWalletEndpoint = endpoint,
+                    setup = AccountCreateSetup("Mandate funded testnet", null, FirstClassByteArray(senderSeed)),
+                    walletInitMode = if (existingSession == null) WalletInitMode.NewWallet else WalletInitMode.ExistingWallet,
+                    zcashNetwork = network,
+                    isTorEnabled = false, isExchangeRateEnabled = false)
+            }
+            wallet.use {
+                assertEquals(network, wallet.network)
+                val account = withTimeout(90_000) { wallet.accountsFlow.filterNotNull().first { it.isNotEmpty() }.first() }
+                RustBackend.loadLibrary()
+                val fundingAddress = checkNotNull(RustBackend.orchardOnlyUnifiedAddress(wallet.getUnifiedAddress(account)))
+                val recipientAddress = checkNotNull(RustBackend.orchardOnlyUnifiedAddress(
+                    DerivationTool.getInstance().deriveUnifiedAddress(recipientSeed, network, Zip32AccountIndex.new(0))
+                ))
+                assertTrue(fundingAddress.startsWith("utest1") && recipientAddress.startsWith("utest1"))
+                // Preserve disposable Testnet keys for recovery of faucet funds. They are
+                // encrypted in this test device's no-backup directory and never logged.
+                if (existingSession == null) {
+                    File(folder, "$alias-sender.key").writeText(App.encryptionManager.encrypt(Base64.getEncoder().encodeToString(senderSeed)))
+                    File(folder, "$alias-recipient.key").writeText(App.encryptionManager.encrypt(Base64.getEncoder().encodeToString(recipientSeed)))
+                }
+                Log.i("MandateTestnet", "SESSION=$alias FUNDING=$fundingAddress RECIPIENT=$recipientAddress")
+                withTimeout(300_000) {
+                    while (!documentFile.isFile || !policyFile.isFile) delay(500)
+                }
+                val trustedPolicy = policyFile.readText()
+                val document = documentFile.readText()
+                val approved = MandateTestnetRequest.verify(document, trustedPolicy, Instant.now())
+                assertEquals(recipientAddress, approved.recipient)
+                assertTrue(approved.amountZatoshi in 1..10_000_000)
+                withTimeout(1_200_000) {
+                    wallet.walletBalances.filterNotNull().first { accounts ->
+                        accounts.values.any {
+                            it.orchard.available.value + it.ironwood.available.value >= approved.amountZatoshi + 20_000
+                        }
+                    }
+                }
+                val fresh = MandateTestnetRequest.verify(document, trustedPolicy, Instant.now())
+                assertEquals(approved.approvedDigest, fresh.approvedDigest)
+                val proposal = wallet.proposeTransfer(account, fresh.recipient, Zatoshi(fresh.amountZatoshi), fresh.memo)
+                assertEquals(fresh.amountZatoshi, proposal.totalPaymentAmount().value)
+                val digest = MessageDigest.getInstance("SHA-256").digest(proposal.toByteArray())
+                    .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+                val evidence = MandateSdkProposal(proposal.totalPaymentAmount().value,
+                    proposal.totalFeeRequired().value, proposal.transactionCount(), digest)
+                File(folder, "$alias-preparation.json").writeText(fresh.preparationReceipt(evidence))
+                Log.i("MandateTestnet", "UNSIGNED terms=${fresh.approvedDigest} amount=${fresh.amountZatoshi} fee=${proposal.totalFeeRequired().value} transactions=${proposal.transactionCount()} proposal=$digest")
+            }
+        } finally {
+            senderSeed.fill(0)
+            recipientSeed.fill(0)
+        }
+        Unit
+    }
+}

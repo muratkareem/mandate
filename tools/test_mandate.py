@@ -1,5 +1,6 @@
 """Run with python3 -B -m unittest tools.test_mandate."""
 import json
+import hashlib
 import subprocess
 import sys
 import tempfile
@@ -30,8 +31,15 @@ class MandateCLI(unittest.TestCase):
             run("--local", "create", "draft", "--purpose", "Workshop", "--zatoshi", "1")
             run("--local", "sign", "draft", "one", "--signer", "reviewer-a", "--yes")
             run("--local", "verify", "one", ok=False)
-            run("--local", "sign", "one", "two", "--signer", "reviewer-c", "--yes")
+            run("--local", "inspect", "one")
+            run("--local", "sign", "draft", "other", "--signer", "reviewer-c", "--yes")
+            run("--local", "merge", "one", "one", "duplicate")
+            run("--local", "verify", "duplicate", ok=False)
+            run("--local", "merge", "one", "other", "two")
             run("--local", "verify", "two")
+            run("--local", "--network", "testnet", "verify", "two", ok=False)
+            run("--local", "create", "different", "--purpose", "Other", "--zatoshi", "1")
+            run("--local", "merge", "one", "different", "invalid", ok=False)
             run("verify", "two", ok=False)
             self.assertEqual(trusted.read_bytes(), mandate.POLICY.read_bytes())
 
@@ -52,3 +60,34 @@ class MandateCLI(unittest.TestCase):
                 file.write_bytes(raw)
                 with self.assertRaises(ValueError):
                     mandate.checked(file)
+
+    def test_commitment_matches_android_vector(self):
+        payload = dict(schema=1, id="demo-001", committee="demo-committee", purpose="Community workshop",
+                       asset="ZEC", network="mainnet", recipient="u1signedrecipient", amountZatoshi=500000,
+                       memo="Materials", issuedAt=1799999940, expiresAt=1800000600, mode="review-only")
+        payload["memo"] = mandate.effective_memo(payload, bytes(range(16)))
+        self.assertEqual(payload["memo"],
+                         "mandate:v1:000102030405060708090a0b0c0d0e0f:3c447598938e97c1034a1c711d4811e40edfb7907f1db4ae60dfa8e45b78512b|Materials")
+        self.assertEqual(hashlib.sha256(mandate.signing_bytes(payload)).hexdigest(),
+                         "33a5bd9fd6d93662eaa18b2c78291405ec64d2d677731c8f55b47752c6722037")
+        self.assertIsNotNone(mandate.commitment(payload))
+        for change in (dict(amountZatoshi=1), dict(recipient="different"), dict(network="testnet"),
+                       dict(memo=payload["memo"] + "x")):
+            with self.assertRaises(ValueError):
+                mandate.commitment(dict(payload, **change))
+
+    def test_preparation_receipt_rejects_changed_terms_and_chain_claims(self):
+        document = json.loads((mandate.ROOT / "docs/mandate/fixtures/mandate-approved.json").read_text())
+        payload = document["payload"]
+        receipt = dict(schema=1, mandateId=payload["id"], committee=payload["committee"],
+                       network=payload["network"], amountZatoshi=payload["amountZatoshi"],
+                       approvedDigest=hashlib.sha256(mandate.signing_bytes(payload)).hexdigest(),
+                       commitment=mandate.commitment(payload), status="terms-prepared", feeZatoshi=None,
+                       proposalDigest=None, transactionCount=None)
+        mandate.verify_preparation(document, receipt)
+        mandate.verify_preparation(document, dict(receipt, status="sdk-proposal-generated", feeZatoshi=10000,
+                                                 proposalDigest="a" * 64, transactionCount=1))
+        for extra in (dict(amountZatoshi=1), dict(txId="fake"), dict(status="confirmed"),
+                      dict(status="sdk-proposal-generated", feeZatoshi=True), dict(network="testnet")):
+            with self.assertRaises(ValueError):
+                mandate.verify_preparation(document, dict(receipt, **extra))

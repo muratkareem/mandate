@@ -69,7 +69,7 @@ internal fun ColumnScope.MandateHome() {
         color = colors.grey,
     )
     Spacer(Modifier.weight(1.5f))
-    PaymentNote(R.string.Mandate_Demo)
+    PaymentNote(R.string.Mandate_CommitteeQuorum)
 }
 
 @Composable
@@ -137,9 +137,14 @@ internal fun ColumnScope.MandateRejected(@StringRes reason: Int) {
 internal fun MandatePrepared(review: MandatePaymentReview) {
     val payment = review.payment
     val colors = ComposeAppTheme.colors
-    val identifier = ComposeAppTheme.typography.identifier.copy(textDirection = TextDirection.Ltr)
     MandateStatus(R.string.Mandate_Prepared, colors.jacob)
     Spacer(Modifier.height(8.dp))
+    MandateTerms(payment) { Committee(review, Modifier.padding(top = 8.dp)) }
+}
+
+@Composable
+internal fun MandateTerms(payment: MandatePayload, approvals: @Composable () -> Unit = {}) {
+    val identifier = ComposeAppTheme.typography.identifier.copy(textDirection = TextDirection.Ltr)
     SelectionContainer {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             MandateAmount(payment)
@@ -149,7 +154,7 @@ internal fun MandatePrepared(review: MandatePaymentReview) {
             MandateField(R.string.Mandate_Network, stringResource(R.string.Mandate_Mainnet))
             MandateField(R.string.Mandate_Expires, mandateExpiry.format(Instant.ofEpochSecond(payment.expiresAt)))
             HsDivider()
-            Committee(review, Modifier.padding(top = 8.dp))
+            approvals()
             MandateField(R.string.Mandate_CommitteeId, payment.committee, identifier.copy(fontSize = 14.sp))
             MandateField(R.string.Mandate_Reference, payment.id, identifier.copy(fontSize = 14.sp))
         }
@@ -188,6 +193,11 @@ private fun MandateAmount(payment: MandatePayload, showSeal: Boolean = false) {
 
 @Composable
 private fun Committee(review: MandatePaymentReview, modifier: Modifier = Modifier) {
+    Committee(review.members, review.signers, modifier)
+}
+
+@Composable
+internal fun Committee(members: List<String>, signers: List<String>, modifier: Modifier = Modifier) {
     val colors = ComposeAppTheme.colors
     val type = ComposeAppTheme.typography
     Column(modifier) {
@@ -201,14 +211,15 @@ private fun Committee(review: MandatePaymentReview, modifier: Modifier = Modifie
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                stringResource(R.string.Mandate_VerifiedCount, review.approvalCount, review.members.size),
-                style = type.subheadSB, color = colors.remus, modifier = Modifier.padding(end = 8.dp),
+                stringResource(R.string.Mandate_VerifiedCount, signers.size, members.size),
+                style = type.subheadSB, color = if (signers.size >= MandatePolicy.REQUIRED_APPROVALS) colors.remus else colors.grey,
+                modifier = Modifier.padding(end = 8.dp),
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                if (review.approvalCount >= MandatePolicy.REQUIRED_APPROVALS) {
+                if (signers.size >= MandatePolicy.REQUIRED_APPROVALS) {
                     Icon(
                         painter = painterResource(R.drawable.icon_check_1_24),
                         contentDescription = stringResource(R.string.Mandate_ThresholdMet),
@@ -222,8 +233,8 @@ private fun Committee(review: MandatePaymentReview, modifier: Modifier = Modifie
                 )
             }
         }
-        review.members.forEachIndexed { index, member ->
-            val verified = member in review.signers
+        members.forEachIndexed { index, member ->
+            val verified = member in signers
             val line = colors.line
             Row(
                 modifier = Modifier
@@ -237,7 +248,7 @@ private fun Committee(review: MandatePaymentReview, modifier: Modifier = Modifie
                         }
                         val gap = 15.dp.toPx()
                         if (index > 0) drawLine(line, Offset(x, 0f), Offset(x, center.y - gap), 1.dp.toPx())
-                        if (index < review.members.lastIndex) {
+                        if (index < members.lastIndex) {
                             drawLine(line, Offset(x, center.y + gap), Offset(x, size.height), 1.dp.toPx())
                         }
                     }

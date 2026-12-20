@@ -7,7 +7,8 @@ import io.horizontalsystems.walletkit.core.ILocalStorage
 class KeyStoreCleaner(
         private val localStorage: ILocalStorage,
         private val accountManager: IAccountManager,
-        private val walletManager: WalletManager)
+        private val walletManager: WalletManager,
+        private val clearMandates: () -> Unit = {})
     : IKeyStoreCleaner {
 
     override var encryptedSampleText: String?
@@ -20,5 +21,6 @@ class KeyStoreCleaner(
         accountManager.clear()
         walletManager.clear()
         localStorage.clear()
+        clearMandates()
     }
 }
