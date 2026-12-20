@@ -1,3 +1,5 @@
+> Historical checkpoint. For the current release see the [final guide](../../README.md). The shared fixtures have since been refreshed.
+
 # Mandate Phase 11 visual candidate
 
 The Compose redesign uses midnight navy, warm gold for primary actions, mint for verified approvals, and red for rejected mandates. The light palette uses the same hierarchy. Shared controls use Manrope, compact surfaces, legible tabular amounts, and labeled bottom navigation. The contour artwork appears in the Mandates introduction. The verification bar reflects the verified signer count and the configured committee size.

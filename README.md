@@ -1,64 +1,72 @@
 # Mandate
 
-**Committee approvals and review-only Zcash payments.**
+**Verify a committee’s decision before spending ZEC in Unstoppable Wallet.**
 
-A community treasury can agree to pay for a workshop in a group chat. When the treasurer opens the wallet, they still need to know whether the recipient, amount and memo match that decision. Mandate brings the signed decision into Unstoppable Wallet as a reviewable Zcash payment.
+Team Anteiku · Muhammedkarim Murat and Nurzhas Temirbulat · Zcash Build Weekend 2026
+Governance & Coordination · Unstoppable Wallet Open-Source Challenge
 
-The intended workflow ends with a private Zcash payment. This MVP stops at validated preparation and displays **Prepared — payment not sent**.
+A grant committee agreed to pay 0.125 ZEC for a workshop. How does the treasurer know the amount, recipient and memo still match the agreement? Mandate checks the signed decision on Android, shows who approved it and checks whether the active Zcash wallet supports the recipient. The treasurer can then open an editable draft in the wallet’s standard Send flow.
 
-<img src="docs/mandate/screenshots/phase11/after-verified.png" alt="Two committee approvals verified in Unstoppable" width="245"> <img src="docs/mandate/screenshots/phase11/after-prepared.png" alt="Zcash payment review with exact amount and review-only status" width="245"> <img src="docs/mandate/screenshots/phase11/after-rejected.png" alt="Mandate rejected after its signed amount was changed" width="245">
+<img src="docs/mandate/screenshots/final/dark-landing.png" width="230" alt="Import a signed mandate"> <img src="docs/mandate/screenshots/final/dark-verified.png" width="230" alt="Two committee signatures verified"> <img src="docs/mandate/screenshots/final/dark-draft.png" width="230" alt="Separate ZEC draft with zero available balance">
 
-**Category:** Governance & Coordination
-**Challenge:** Unstoppable Wallet
-**Team:** Anteiku — Muhammedkarim Murat (Team Lead & Software Engineer); Nurzhas Temirbulat (Product Designer & QA Engineer).
+[Download debug APK](https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/Mandate-0.53.4-hackathon-final-debug.apk) · [SHA256SUMS](https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/SHA256SUMS) · [Demo files](https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/Mandate-examples.zip) · [Release](https://github.com/muratkareem/mandate/releases/tag/hackathon-final-v1)
 
-## From approval to payment review
+## Quick start
 
-1. Create a JSON mandate and use two distinct Ed25519 approval keys to sign the same payment details.
-2. Import it under **Settings → Mandates**. The app checks both signatures against the three public keys provisioned in the build.
-3. Inspect the exact amount, network, recipient and memo. Edits to the signed payload invalidate approvals.
-
-Mandate uses Unstoppable's Zcash plugin to validate the recipient against the active ZEC wallet and check encrypted memo compatibility. The reviewed Orchard address comes from a public upstream fixture. The demo creates no transaction and performs no on-chain memo encryption. Verification takes place on the device. Anyone given the JSON can read its contents.
-
-## Install the demo APK
-
-Download the **debug APK** and `SHA256SUMS` from the [Phase 11 release](https://github.com/muratkareem/mandate-public/releases/tag/phase11-visual). The [public demo fixtures](docs/mandate/fixtures/) are checked into this repository. [Build and verification evidence](docs/mandate/PHASE11_VISUAL_RELEASE.md).
+1. Use a separate Android 9+ device or compatible emulator with a system PIN. We tested Android 36 ARM64. Download the three files above to one directory. With platform-tools and one test device connected, run the commands below.
+2. Open Unstoppable, complete onboarding, read and accept all nine security terms if you agree, then create an empty Standard wallet. Enable ZEC and wait for its adapter to start. Keep the wallet empty.
+3. Open **Settings → Mandates → Import mandate → Choose mandate file → Downloads → Mandate2026**. If the folder is empty, refresh Android Files or copy the extracted JSONs with the Files app.
+4. Open **mandate-approved.json**. Expect reviewer-a and reviewer-c verified, reviewer-b unsigned, 0.125 ZEC and “Fund the community workshop”. Tap **Review payment**. Read the full recipient, memo and expiry. “Prepared — payment not sent” describes this review.
+5. Scroll to **Open editable ZEC draft**. Check the address and tap **Next**. The empty wallet shows insufficient balance. Back out. The draft carries no approval status. Any edits require a fresh committee decision to count as approved.
+6. Import **mandate-tampered.json** for a signature mismatch. Try **mandate-invalid.json** for a Zcash recipient failure after two valid signatures. See the [complete fixture guide](DEMO.md).
 
 ```sh
 shasum -a 256 -c SHA256SUMS
-adb devices -l
-adb install -r Mandate-0.53.4-phase11-visual-debug.apk
-adb shell am start -W -n io.horizontalsystems.bankwallet.dev/io.horizontalsystems.bankwallet.dev.MainLauncherAlias
+adb install -r Mandate-0.53.4-hackathon-final-debug.apk
+unzip Mandate-examples.zip
+adb push Mandate2026 /sdcard/Download/
 ```
 
-Use an ARM64 emulator or ARM device, ideally Android 16 (API 36), with a test screen lock. Complete intro and **New Wallet → Standard → Create** on a fresh profile. Enable ZEC in Coin Manager. Keep the wallet empty and let the app create its own test wallet. The debug APK uses an Android debug signing key; it is intended only for empty test wallets.
+APK SHA-256 `3a43980cae4bcb9ae768123cbaa01a8f5426a74fb7667429a5ccd8b0b482dd31`
 
-Open **Settings → Mandates → Import mandate → Choose mandate file → Downloads**. The checked-in public JSON fixtures match the distributed APK and expire **2026-12-26 19:45:38 UTC**. The [three-minute demo](DEMO.md) includes transfer commands and recovery steps.
+The public approval window ends **19 January 2027 at 10:46 UTC**. Expiry is enforced. For a new committee or later demonstration, follow [local provisioning and build instructions](BUILD.md).
 
-## Build from source
+## How it works
 
-Use JDK 17, Android SDK Platform 37.0, Build Tools 36.0.0, platform-tools, Python 3.10+ and OpenSSL with Ed25519 support. Set `JAVA_HOME` and `ANDROID_HOME` to their install locations. Add the JDK and Android platform-tools to `PATH`. Install Android SDK packages with `sdkmanager` and accept the required SDK licenses.
-
-```sh
-sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0' platform-tools
-./gradlew :walletkit:testDebugUnitTest --tests '*Mandate*' :walletkit-chain-zcash:testDebugUnitTest :app:assembleBaseDebug
-adb install -r app/build/outputs/apk/base/debug/app-base-debug.apk
+```text
+Committee CLI → signed JSON → Android verifier ← pinned committee asset
+                                    ↓
+                       Zcash adapter and receiver checks
+                                    ↓
+                       immutable payment review
+                                    ↓ explicit action and fresh checks
+                       wallet recipient form → editable Send draft
+                                    ↓ separate wallet authorization
+                       ordinary wallet spending boundary
 ```
 
-The wrapper selects Gradle 9.6.0. The project pins AGP 9.4.1 and Zcash SDK `c611f90700`. The checked-in public committee matches the demo fixtures, so build it as is. To create your own demo committee, run `python3 tools/mandate.py init` before building and regenerate the fixtures with [DEMO.md](DEMO.md). Keep the generated private keys in ignored local files.
+[Python and OpenSSL](tools/mandate.py) and the [Kotlin verifier](walletkit/src/main/java/io/horizontalsystems/walletkit/modules/mandate/MandateVerifier.kt) use the same ordered length-prefixed UTF-8 fields and domain separator. Two distinct trusted Ed25519 keys must sign the exact payload. The wallet checks policy, network, review mode, time, integer zatoshis and input bounds before opening review.
 
-## Architecture and trust
+The [Zcash plugin](walletkit-chain-zcash/src/main/java/io/horizontalsystems/walletkit/chain/zcash/ZcashChainPlugin.kt) uses the wallet’s pinned Zodl Android SDK fork at `c611f90700`. Rust receiver inspection checks for Sapling or Orchard capability, including within Unified Addresses. Active wallet and network rules still apply, including restrictions on Sapling deposits. Transparent and TEX recipients fail even with an empty memo. The limit is 512 UTF-8 bytes. Only a transaction proposal could establish actual receiver selection.
 
-Kotlin and Compose provide the native flow. A local Python/OpenSSL tool creates approvals. The app uses Bouncy Castle for Ed25519 verification, with all payment fields covered by a domain-separated, length-framed payload. A read-only screen receives immutable validated payment details and has no signing or broadcast capability.
+## Trust and privacy
 
-The threshold is a governance policy inside Mandate. A wallet key holder can spend outside the feature. Repeated review is allowed within the approval window. There is no execution or replay ledger. The current application uses Mainnet validation. Testnet execution and production committee key custody are future work.
+- Trust the APK, embedded public keys, local clock, signing operators and device integrity. The three demonstration keys are controlled by one operator. Signer IDs represent keys. A compromised quorum can approve malicious details.
+- Anyone with the JSON can read the decision, recipient, amount, identifiers, signatures and memo. Protect files, screenshots and backups. Use public examples only. Review happens locally. The wallet’s normal sync and network services still operate.
+- A mandate authenticates intent. It cannot restrict the wallet key holder, prevent repeated review or enforce single spending. The draft uses Mainnet validation. It does not inherit the committee’s approval, expiry or any spending restriction. Compare details again. No signing or broadcast occurs during the demonstration.
+- The release is debug-signed. Production custody, on-chain threshold enforcement, private distribution, a replay ledger and integrated Testnet execution remain outside this prototype. See [architecture and threat model](docs/mandate/SECURITY.md).
 
-The frozen implementation is `1ca5b388d19aa4ac722131bfe7e3757324832c9c`. The sanitized build passed 15 Mandate and 89 Zcash tests. The final APK passed the runtime checks on Android 36 ARM64, including both rejection cases and access to ordinary Send ZEC. See [audit evidence](AUDIT.md) and [Phase 11 release verification](docs/mandate/PHASE11_VISUAL_RELEASE.md).
+## Verification
 
-## Attribution
+19 Mandate JVM tests, 89 Zcash JVM tests and 3 Python tests passed. The tests include cross-language vectors. The release was exercised on the existing test emulator. [Commands and runtime evidence](RELEASE_CHECKLIST.md) · [Build](BUILD.md) · [Demo](DEMO.md) · [Submission](SUBMISSION.md)
 
-Mandate adds local committee approval tooling, native verification and read-only review to **Unstoppable Wallet Android 0.53.4** by Horizontal Systems. The wallet, Zcash SDK integration and native components were reused. [Upstream README](UPSTREAM.md) · [MIT license](LICENSE) · [Upstream repository](https://github.com/horizontalsystems/unstoppable-wallet-android)
+## Team and provenance
 
-## Sanitized publication
+| Anteiku member | Role recorded in the previous project release |
+| --- | --- |
+| Muhammedkarim Murat | Team Lead & Software Engineer |
+| Nurzhas Temirbulat | Product Designer & QA Engineer |
 
-This repository is a clean source snapshot, not the complete upstream Git history. It derives from Unstoppable Wallet Android 0.53.4 (`c1ba4d41c70471a0634e50d7a5a984570881bd28`) and Mandate implementation `1ca5b388d19aa4ac722131bfe7e3757324832c9c`. The upstream source and license notices are preserved. Inherited third-party API credentials and the upstream test keystore were removed. Optional social, market, NFT, swap, analytics and third-party chain services may be unavailable without separately provisioned credentials. The Mandate demo needs none of these services. Do not put private provider credentials into a distributable APK.
+The pre-existing foundation is [Unstoppable Wallet Android 0.53.4](https://github.com/horizontalsystems/unstoppable-wallet-android) by Horizontal Systems. We reused its self-custodial wallet, chain integration, address checks, Send screens, authentication and Compose components. [Upstream documentation](UPSTREAM.md) · [MIT license](LICENSE)
+
+Anteiku’s contribution includes the governance document format, signing tool, local verification, committee display, review and ZEC draft handoff. The public history begins with a sanitized snapshot during Build Weekend. Earlier development timing cannot be fully reconstructed from that snapshot. The final iteration adds receiver enforcement, independent CLI verification, refreshed examples and the draft bridge. OpenAI Codex assisted substantially with implementation, design iteration, tests, emulator automation, review and documentation.

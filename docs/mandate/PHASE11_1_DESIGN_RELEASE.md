@@ -1,3 +1,5 @@
+> Historical checkpoint. For the current release see the [final guide](../../README.md). The shared fixtures have since been refreshed.
+
 # Mandate Phase 11.1 · Quiet Authority
 
 Anteiku · Local Android demo candidate based on Unstoppable Wallet 0.53.4. The wallet checks signed demo mandates and prepares a payment for review. No Zcash payment was sent. The committee policy does not enforce spending on chain.

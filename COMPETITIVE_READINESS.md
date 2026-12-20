@@ -1,3 +1,5 @@
+> Historical checkpoint. For the current release see the [final guide](README.md). The shared fixtures have since been refreshed.
+
 # Mandate · готовность к подаче
 
 **Решение — заморозить приложение на `1ca5b38` и подготовить комплект подачи.** Максимальный выигрыш сейчас даст запуск демо с чистой установки. Новые функции добавят сценарии проверки и почти не повлияют на главное доказательство продукта.

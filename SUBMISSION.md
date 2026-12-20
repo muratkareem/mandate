@@ -1,64 +1,61 @@
-# Mandate · submission copy
+# Mandate · Zcash Build Weekend 2026
 
-**Project:** Mandate
-**Team:** Anteiku — Muhammedkarim Murat (Team Lead & Software Engineer); Nurzhas Temirbulat (Product Designer & QA Engineer)
-**Category:** Governance & Coordination
-**Sponsor challenge:** Unstoppable Wallet
-**One line:** Verify collective treasury approvals and review the exact Zcash payment inside Unstoppable Wallet.
+Team Anteiku · Muhammedkarim Murat and Nurzhas Temirbulat · Zcash Build Weekend 2026
 
-## Short description
+Use [the submission form](https://buildz.cash/submit) twice, once per entry. The form requests contact data, category, repository, full SHA and Telegram link. The longer descriptions below are supporting copy. Use the same video, SHA and repository in both forms.
 
-Mandate gives community treasurers a way to compare a proposed Zcash payment with a committee's signed decision. Import a mandate, verify two of three approvals, and review the amount, recipient and memo in the wallet. Editing the signed amount or supplying an invalid recipient blocks review.
+| Shared field | Value |
+| --- | --- |
+| Project title | Mandate |
+| Team / organization | Anteiku |
+| Submitter | Muhammedkarim Murat |
+| Teammate | Nurzhas Temirbulat |
+| Registration emails | [Both Luma emails] |
+| Contact number | [Submitter’s Kazakhstan +7 phone] |
+| Project demo | [Telegram Submission post URL starting with https://t.me/zcashkz/595/] |
+| Project GitHub | https://github.com/muratkareem/mandate |
+| Exact commit | Copy the full SHA from the [release notes](https://github.com/muratkareem/mandate/releases/tag/hackathon-final-v1) |
+| Release | https://github.com/muratkareem/mandate/releases/tag/hackathon-final-v1 |
+| Android debug APK | https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/Mandate-0.53.4-hackathon-final-debug.apk |
+| Checksums | https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/SHA256SUMS |
+| Examples | https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/Mandate-examples.zip |
+| Evidence | https://github.com/muratkareem/mandate/blob/hackathon-final-v1/RELEASE_CHECKLIST.md |
 
-## Detailed description
+## Entry 1 · Governance & Coordination
 
-Community treasuries often approve spending in chat or a proposal system, while a different person manually enters the payment in a wallet. Mandate gives that person a signed record of what was approved. The local approval tool binds the network, amount in zatoshi, recipient, memo, purpose and expiry into the signed request. Unstoppable verifies the threshold using its provisioned Ed25519 public keys, applies its Zcash address and encrypted-memo compatibility checks, and presents the validated payment parameters in a native review.
+**Mandate — From a committee decision to a ZEC draft**
 
-The innovation is putting independently verifiable committee approval at the wallet's payment-review boundary. It supports **Governance & Coordination** through an explicit spending decision and the **Unstoppable Wallet** challenge through a native contribution to the existing Android wallet. It uses the pinned Zcash SDK integration and an Orchard receiver fixture to exercise real recipient validation.
+**One line.** A treasurer can check that two committee keys approved exactly the ZEC payment details in front of them.
 
-Approval keys are separate from wallet spending keys. Verification runs locally, and the JSON stays readable to recipients of the file. The submitted review creates, signs and broadcasts no transaction. Governance is implemented at the application layer. A spending-key holder can still spend outside Mandate. The MVP has no Testnet execution, durable replay ledger or production committee custody.
+**Short description.** Community treasuries often authorize spending in chat. Mandate brings that decision into a self-custodial wallet, detects altered instructions and checks the intended recipient before the treasurer opens a draft.
 
-**Technical stack:** Kotlin, Jetpack Compose, Unstoppable Wallet Android 0.53.4, Zcash SDK `c611f90700`, Bouncy Castle Ed25519, Python and OpenSSL.
-**Verified:** 15 Mandate tests, 89 Zcash regression tests, ARM64 debug APK, valid threshold, tampered amount rejection, invalid address rejection and review-only status. Both themes were exercised in Phase 7.
+**Detailed description.** For a 0.125 ZEC workshop grant, two reviewers sign the purpose, destination, amount, memo and validity window. A treasurer imports the decision, sees who signed and reviews the exact terms. Changing the signed amount breaks verification. Even two valid signatures cannot make an invalid recipient pass the wallet’s address check. The treasurer can open an editable ZEC draft with a separate confirmation process.
 
-## Submission fields
+**Architecture and contribution.** Anteiku built the signed schema, Python/OpenSSL tooling, Android quorum verifier, committee display and review-to-draft bridge. The pinned policy is independent of the imported JSON. Verification runs locally. File recipients can read the details. This demo models three keys under one operator, permits repeated review and leaves custody and spending with the wallet holder.
 
-- GitHub URL: https://github.com/muratkareem/mandate (intended; not yet published)
-- Telegram demo video post: [TELEGRAM_DEMO_POST_URL]
-- Full submission commit: `git rev-parse HEAD` in the approved publication checkout
-- APK download: [RELEASE_APK_URL — pending publication]
+## Entry 2 · Unstoppable Open-Source Challenge
 
-Use the final full hash from the sanitized publication repository for both entries. Its URL remains unverified until publication.
+**Mandate — Native treasury approvals in Unstoppable Wallet**
 
-## Telegram announcement draft
+**One line.** Mandate adds signed committee review and a checked ZEC draft handoff to Unstoppable Wallet Android.
 
-Mandate brings signed treasury approvals into Unstoppable Wallet. The demo verifies two of three approvals, rejects a changed amount and an invalid recipient, and shows the exact Zcash payment with the status **Prepared — payment not sent**. Built for Governance & Coordination and the Unstoppable Wallet challenge. https://github.com/muratkareem/mandate (intended; not yet published)
+**Short description.** A Kotlin and Compose contribution lets users verify governance approvals in Settings, validate Zcash recipient capabilities and open the existing Send workflow with the approved values.
 
-## 30-second pitch
+**Detailed description.** The wallet checks a signed file against a bundled trust policy. It uses the active ZEC adapter and SDK receiver inspection to require a supported shielded receiver, including when the memo is empty. The wallet rejects tampering and incompatible recipients separately. After an explicit action it rechecks the window and recipient, then opens the normal address screen with the original amount and memo.
 
-When a community approves a payment in chat, the treasurer still needs to enter the same amount and address in a wallet. Mandate brings that approval into Unstoppable. Two committee members sign the same payment details. The wallet verifies the signatures, checks the Zcash recipient and shows exactly what was approved. Change the amount and the mandate is rejected. Our MVP gives the treasurer a verified payment review, with funds untouched.
+**Architecture and contribution.** Anteiku added the verifier, local signing and verification tooling, Compose screens, receiver checks and transfer boundary to Horizontal Systems’ Unstoppable Wallet 0.53.4. The wallet retains authentication and confirmation. JSON is readable, drafts are editable and carry no approval guarantee. The demo reaches a zero-balance Mainnet draft. It does not demonstrate transaction execution or production custody.
 
-## Two form drafts · held for authorization
+**Evidence for both entries.** 19 Mandate JVM tests, 89 Zcash JVM tests and 3 CLI tests passed. Android verification used the released debug build with public examples on an existing emulator.
 
-**Governance & Coordination.** A community treasurer imports a signed spending decision and checks that two committee members approved the same recipient, amount and memo. A change after signing blocks review.
+## Telegram submission
 
-**Unstoppable Wallet.** The native Settings → Mandates flow uses the wallet’s existing Zcash validation to prepare a review of the signed payment. The review ends at “Prepared — payment not sent”.
+Mandate | Verify a treasury decision before spending ZEC
 
-| Field | Governance & Coordination | Unstoppable Wallet |
-|---|---|---|
-| Track | Governance & Coordination | Unstoppable Wallet |
-| Project GitHub | https://github.com/muratkareem/mandate (intended; not yet published) | https://github.com/muratkareem/mandate (intended; not yet published) |
-| Full commit | `git rev-parse HEAD` in the approved publication checkout | `git rev-parse HEAD` in the approved publication checkout |
-| Demo | [TELEGRAM_DEMO_POST_URL] | [TELEGRAM_DEMO_POST_URL] |
+Team Anteiku — Muhammedkarim Murat and Nurzhas Temirbulat
+Governance & Coordination + Unstoppable Open-Source Challenge
 
-The team must enter registered Luma emails, a Kazakhstan +7 contact number and organization/university privately in the official form. Add teammates’ Luma emails where applicable. Record and post the demo only after the publication gate, then use the same Telegram post URL and full commit hash in both forms. Do not put registration details in this repository. [Rules](https://buildz.cash/) · [Form](https://buildz.cash/submit)
+Our Android demo takes a signed 0.125 ZEC workshop grant from committee review to an editable draft in Unstoppable Wallet. See how the wallet catches an altered amount and rejects a separately signed invalid recipient. The demo ends at an empty wallet’s Send screen. No funds moved.
 
-## Recording on macOS · target 2:45
-
-1. Open the existing ARM64 emulator in a visible window. If it is running headless, close that emulator instance cleanly and relaunch the same `unstoppable36` AVD without `-no-window`, preserving its data. Use the installed verified APK and empty wallet with ZEC enabled. Push the three paired public files using [DEMO.md](DEMO.md). Open Settings → Mandates and rehearse locating Downloads.
-2. Press **Shift–Command–5**, select **Record Selected Portion**, frame only the emulator, then choose your microphone under **Options**. Enable Do Not Disturb and record a quick sound/readability check.
-3. **0:00–0:18:** “A treasury approves a workshop payment in chat. Mandate lets the treasurer verify exactly what the committee approved inside Unstoppable.” **0:18–0:55:** Import the approved file. “Two distinct committee keys signed this payment, and the wallet verifies both.” **0:55–1:30:** Open Review payment and show the 0.125 ZEC amount, network, recipient and memo. “The recipient and memo compatibility passed Zcash validation. Prepared — payment not sent.”
-4. **1:30–2:10:** Tap Done and import the tampered file. “I changed the amount after signing. The signature check rejects it.” **2:10–2:45:** Tap Import another mandate and open the invalid file. “These signatures are valid, and the Zcash validator still rejects this recipient.”
-5. Stop recording from the menu bar. Trim dead air in QuickTime Player and save the MOV, or export at 1080p if the recording has that resolution. Play it once end to end. Check 2:30–2:50 duration, audible English narration, readable status and error states, and absence of PINs, recovery screens, key files or personal information. After explicit approval and clearance, post the video in the official Telegram Submission topic, copy the post link, and verify it opens for reviewers. [Apple recording guide](https://support.apple.com/en-us/102618) · [Official form](https://buildz.cash/submit)
-
-Final runtime verification passed on Android 36 ARM64. The release APK showed two valid approvals, the 0.125 ZEC review, both rejection cases and ordinary Send ZEC with zero balance. See the [release evidence](RELEASE_CHECKLIST.md#final-runtime-verification).
+GitHub https://github.com/muratkareem/mandate
+APK https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/Mandate-0.53.4-hackathon-final-debug.apk
+Release and demo files https://github.com/muratkareem/mandate/releases/tag/hackathon-final-v1

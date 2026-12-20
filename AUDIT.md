@@ -1,3 +1,5 @@
+> Historical checkpoint. For the current release see the [final guide](README.md). The shared fixtures have since been refreshed.
+
 # Mandate submission audit
 
 ## Baseline and scope

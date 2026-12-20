@@ -1,43 +1,37 @@
-# Mandate demo · target 2:45
+# Record Mandate in 2 minutes 35 seconds
 
-Use the verified debug APK and empty test wallet with ZEC enabled. From the repository root, preload the matching public examples.
+Use the [final Android demo APK](https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/Mandate-0.53.4-hackathon-final-debug.apk) and [matching examples](https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/Mandate-examples.zip). Follow the [quick start](README.md#quick-start) on an empty wallet with ZEC enabled. The existing mandate-release-test emulator has a dedicated **Downloads → Mandate2026** folder. Use the JSONs in that folder. Older files in the parent folder belong to earlier releases.
 
-```sh
-adb push docs/mandate/fixtures/mandate-approved.json docs/mandate/fixtures/mandate-tampered.json docs/mandate/fixtures/mandate-invalid.json /sdcard/Download/
-```
+Before recording, unlock normally, hide notifications and open Settings → Mandates. Keep the PIN, recovery flow, other files and account details out of frame. Record only the Android display. Use the same video for both entries.
 
-| Time | Exact action | English narration | Русская репетиция |
-|---|---|---|---|
-| 0:00–0:18 | Start on Settings → Mandates. | A treasury approves a workshop payment in a group chat. The treasurer needs to verify which amount and address were approved. Mandate brings that decision into Unstoppable Wallet. | Казначейство согласовало оплату воркшопа в чате. Казначею нужно сверить сумму и адрес. Mandate переносит решение в Unstoppable. |
-| 0:18–0:55 | Show reviewer-a and reviewer-c signing outputs. In the wallet tap Import mandate → Choose mandate file → Downloads → mandate-approved.json. | Two distinct committee keys approved the same payment. The wallet verifies each signature and shows that the two-approval threshold is met. | Два отдельных ключа комитета подписали один платёж. Кошелёк проверил обе подписи и показал, что порог достигнут. |
-| 0:55–1:30 | Tap Review payment. Point to 0.125 ZEC, recipient and memo, then scroll to Done. | Unstoppable checks the Zcash recipient and memo compatibility. Here are the exact approved details. Prepared — payment not sent. | Unstoppable проверяет адрес Zcash и поддержку memo. На экране точные одобренные параметры. Платёж подготовлен, средства не отправлены. |
-| 1:30–2:10 | Tap Done → Mandates → Import mandate → Choose mandate file → Downloads → mandate-tampered.json. | I changed the amount after signing. The signatures no longer match, so Mandate rejects the document. | После подписания я изменил сумму. Подписи больше не совпадают, и Mandate отклоняет документ. |
-| 2:10–2:45 | Tap Import another mandate → Choose mandate file → Downloads → mandate-invalid.json. | Both approvals on this file are genuine, but the recipient fails Zcash address validation. Mandate gives the treasurer a verified decision to review inside the wallet. | Обе подписи под этим документом валидны, но адрес не проходит проверку Zcash. Mandate помогает казначею сверить решение в самом кошельке. |
+| Time | Action and narration |
+| --- | --- |
+| 0:00–0:15 | Start on Mandates. “Our committee approved a workshop grant. How can the treasurer check the exact recipient and amount inside the wallet?” |
+| 0:15–0:42 | Import mandate → Choose mandate file → Mandate2026 → mandate-approved.json. “Two different committee keys signed the same terms. The wallet checks them locally against its own policy. The third key has no signature.” |
+| 0:42–1:10 | Review payment. Show 0.125 ZEC, recipient, Workshop materials, expiry, then scroll. “This is the exact decision. The wallet checked the Zcash receiver and memo capability. Anyone with the file can read it.” |
+| 1:10–1:38 | Open editable ZEC draft → Enter Address → Next. Show the matching amount and memo. “This is Unstoppable’s regular Send form. Approval stays with the original mandate. This empty test wallet cannot spend. No payment was sent.” |
+| 1:38–2:02 | Back twice, then Done and reopen Mandates. Import mandate-tampered.json. “The amount was changed after signing. The signatures fail.” |
+| 2:02–2:25 | Import another mandate → mandate-invalid.json. “Both signatures are genuine here. The wallet independently rejects the Zcash recipient.” |
+| 2:25–2:35 | “Mandate lets a treasurer catch both errors before funds move. The wallet holder still controls spending.” |
 
-Record at a readable scale with voice and notifications hidden. Keep PIN, wallet recovery screens, file paths containing identity, and private key files outside the recording. Rehearse the picker once and time the recording. If needed, open Downloads from the picker menu. The [selected screenshots](docs/mandate/screenshots/) are available for the README or a fallback still.
+## Fixture guide
 
-## Regenerate for a locally provisioned committee
+All names use the prefix `mandate-` and suffix `.json`. The positive window ends **2027-01-19 10:46 UTC**. The clock and policy checks remain active. The [local toolkit](BUILD.md) creates a separate committee for later demonstrations.
 
-Use the following commands after `python3 tools/mandate.py init`. Remove `--yes` to review and confirm each approval interactively. The APK must have been built with the same committee. Published fixtures expire **2026-12-26 19:45:38 UTC**.
+| File stem | Expected result during the demo window |
+| --- | --- |
+| approved | Two verified keys, 0.125 ZEC, Orchard-only Unified Address, populated memo |
+| mixed | Orchard, Sapling and transparent receivers in one Unified Address, empty memo |
+| tampered | Amount changed to 0.99 ZEC after signing, signature mismatch |
+| invalid | Two approvals over invalid recipient text, wallet rejects recipient |
+| insufficient | One approval, threshold failure |
+| expired | Signed window already closed |
+| network | Signed testnet label conflicts with Mainnet policy |
+| transparent, tex | Valid public address vectors, empty memo, shielded capability required |
+| sapling | Standalone Sapling example subject to the active wallet’s deposit rules. The release test wallet rejected this recipient. |
 
-```sh
-demo_dir=$(mktemp -d .mandate-demo/run.XXXXXX)
-python3 tools/mandate.py create "$demo_dir/draft.json" \
-  --purpose 'Fund the community workshop' --zatoshi 12500000 --memo 'Workshop materials'
-python3 tools/mandate.py sign "$demo_dir/draft.json" "$demo_dir/one.json" --signer reviewer-a --yes
-python3 tools/mandate.py sign "$demo_dir/one.json" "$demo_dir/approved.json" --signer reviewer-c --yes
-python3 - "$demo_dir" <<'PY'
-import json
-from pathlib import Path
-import sys
-folder = Path(sys.argv[1])
-document = json.loads((folder / "approved.json").read_text())
-document["payload"]["amountZatoshi"] = 99000000
-(folder / "tampered.json").write_text(json.dumps(document))
-PY
-python3 tools/mandate.py create "$demo_dir/invalid-draft.json" \
-  --purpose 'Validate recipient rejection' --zatoshi 12500000 --recipient not-a-zcash-address
-python3 tools/mandate.py sign "$demo_dir/invalid-draft.json" "$demo_dir/invalid-one.json" --signer reviewer-a --yes
-python3 tools/mandate.py sign "$demo_dir/invalid-one.json" "$demo_dir/invalid-recipient.json" --signer reviewer-c --yes
-adb push "$demo_dir/approved.json" "$demo_dir/tampered.json" "$demo_dir/invalid-recipient.json" /sdcard/Download/
-```
+The Orchard and mixed addresses come from the upstream ZcashNu8BridgeTest. Transparent and TEX use [ZIP 320 vectors](https://github.com/zcash/zcash-test-vectors/blob/master/test-vectors/json/zip_0320.json). The Sapling example encodes the first public [Sapling component vector](https://github.com/zcash/zcash-test-vectors/blob/master/test-vectors/json/sapling_key_components.json).
+
+## Backup route
+
+If the picker opens Recents, select Downloads from its menu. If the adapter is unavailable, return to Balance and check that ZEC is enabled. Reopen the folder after indexing. If a take fails, record the working steps in separate clips. Use the [actual release captures](docs/mandate/screenshots/final) as clearly labelled stills. Keep the video under three minutes. Put the Telegram post URL into both forms.
