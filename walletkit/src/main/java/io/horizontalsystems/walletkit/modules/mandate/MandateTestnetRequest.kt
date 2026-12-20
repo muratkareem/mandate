@@ -9,6 +9,7 @@ class MandateTestnetRequest private constructor(private val payload: MandatePayl
     val recipient: String get() = payload.recipient
     val amountZatoshi: Long get() = payload.amountZatoshi
     val memo: String get() = payload.memo
+    val commitment: String get() = checkNotNull(MandateCommitment.value(payload))
     val approvedDigest: String get() = MandateCommitment.approvedDigest(payload)
 
     fun preparationReceipt(proposal: MandateSdkProposal): String = preparationReceipt(payload, proposal)

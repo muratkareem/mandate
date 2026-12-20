@@ -136,6 +136,11 @@ class MandateTestnetSdkTest {
                     File(folder, "$alias-sender.key").writeText(App.encryptionManager.encrypt(Base64.getEncoder().encodeToString(senderSeed)))
                     File(folder, "$alias-recipient.key").writeText(App.encryptionManager.encrypt(Base64.getEncoder().encodeToString(recipientSeed)))
                 }
+                if (InstrumentationRegistry.getArguments().getString("mandateExportTestnetViewingKey") == "true") {
+                    val viewingKey = checkNotNull(account.ufvk)
+                    check(viewingKey.startsWith("uviewtest1"))
+                    File(folder, "$alias-sender.ufvk").writeText(viewingKey)
+                }
                 Log.i("MandateTestnet", "SESSION=$alias FUNDING=$fundingAddress RECIPIENT=$recipientAddress")
                 withTimeout(300_000) {
                     while (!documentFile.isFile || !policyFile.isFile) delay(500)
@@ -182,7 +187,14 @@ class MandateTestnetSdkTest {
                     }
                     recipientWallet.use { receiver ->
                         assertEquals(network, receiver.network)
-                        withTimeout(90_000) { receiver.accountsFlow.filterNotNull().first { it.isNotEmpty() } }
+                        val recipientAccount = withTimeout(90_000) {
+                            receiver.accountsFlow.filterNotNull().first { it.isNotEmpty() }.single()
+                        }
+                        if (InstrumentationRegistry.getArguments().getString("mandateExportTestnetViewingKey") == "true") {
+                            val viewingKey = checkNotNull(recipientAccount.ufvk)
+                            check(viewingKey.startsWith("uviewtest1"))
+                            File(folder, "$alias-recipient.ufvk").writeText(viewingKey)
+                        }
                         if (record == null) {
                             // This durable write happens before any call that could broadcast.
                             val reconfirmed = MandateTestnetRequest.verify(documentFile.readText(), policyFile.readText(), Instant.now())
