@@ -1,6 +1,6 @@
 # Mandate architecture and threat model
 
-This describes the stable `hackathon-final-v1` release. [Phase 13 trust configuration, sealed approval keys, saved proposals and unsigned preparation](PHASE13.md) extend this model in the development branch.
+The first sections describe the original wallet review boundary. [Phase 13](PHASE13.md) adds explicitly trusted committees, device-generated approval keys, saved proposals and bound preparation. The isolated Testnet experiment is covered separately below.
 
 ## Trust anchors
 
@@ -16,9 +16,9 @@ The debug build trusts the [public policy](../../app/src/debug/assets/mandate-co
 
 ## Exposure and residual risks
 
-Anyone with the document can read the decision. A compromised signer device, malicious file provider, screenshots, clipboard, backups and a compromised debug build are outside the protection of signatures. Do not enter real secrets in demo material. There is no global replay tracking, settlement proof, on-chain threshold spending or anonymity guarantee. No payment was executed in the release checks.
+Anyone with the document can read the decision. A compromised signer device, malicious file provider, screenshots, clipboard, backups and a compromised debug build are outside the protection of signatures. Do not enter real secrets in demo material. There is no global replay tracking, settlement proof, on-chain threshold spending or anonymity guarantee. Release checks for the Mainnet app ended at preparation or a zero-balance Send draft.
 
-The existing wallet selects Mainnet in the adapter, address validation, birthday and endpoint configuration. Changing the server alone would create inconsistent network assumptions. No Testnet wallet was provisioned. This release tests the application up to a zero-balance Send draft. It cannot attest to eventual receiver selection, fees or transaction privacy.
+The existing wallet selects Mainnet in the adapter, address validation, birthday and endpoint configuration. Changing the server alone would create inconsistent network assumptions. The isolated Testnet SDK experiment has separate wallet state and is outside the ordinary Send flow. It cannot attest to eventual receiver selection, fees or transaction privacy.
 
 ## Phase 13 Testnet evidence boundary
 

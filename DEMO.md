@@ -1,44 +1,40 @@
-# Record Mandate in 2 minutes 35 seconds
+# Mandate · 2:55 demo
 
-Use the [final Android demo APK](https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/Mandate-0.53.4-hackathon-final-debug.apk) and [matching examples](https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/Mandate-examples.zip). Follow the [quick start](README.md#quick-start) on an empty wallet with ZEC enabled. The existing mandate-release-test emulator has a dedicated **Downloads → Mandate2026** folder. Use the JSONs in that folder. Older files in the parent folder belong to earlier releases.
+Use the [release APK and examples](https://github.com/muratkareem/mandate/releases/tag/hackathon-governance-v2). Record on the verified Android emulator or follow the [clean-device quick start](README.md#quick-start). Enable ZEC in an empty Standard wallet. Do a dry run with the demo documents before recording.
 
-Before recording, unlock normally, hide notifications and open Settings → Mandates. Keep the PIN, recovery flow, other files and account details out of frame. Record only the Android display. Use the same video for both entries.
+## Prepare the files and screens
 
-| Time | Action and narration |
-| --- | --- |
-| 0:00–0:15 | Start on Mandates. “Our committee approved a workshop grant. How can the treasurer check the exact recipient and amount inside the wallet?” |
-| 0:15–0:42 | Import mandate → Choose mandate file → Mandate2026 → mandate-approved.json. “Two different committee keys signed the same terms. The wallet checks them locally against its own policy. The third key has no signature.” |
-| 0:42–1:10 | Review payment. Show 0.125 ZEC, recipient, Workshop materials, expiry, then scroll. “This is the exact decision. The wallet checked the Zcash receiver and memo capability. Anyone with the file can read it.” |
-| 1:10–1:38 | Open editable ZEC draft → Enter Address → Next. Show the matching amount and memo. “This is Unstoppable’s regular Send form. Approval stays with the original mandate. This empty test wallet cannot spend. No payment was sent.” |
-| 1:38–2:02 | Back twice, then Done and reopen Mandates. Import mandate-tampered.json. “The amount was changed after signing. The signatures fail.” |
-| 2:02–2:25 | Import another mandate → mandate-invalid.json. “Both signatures are genuine here. The wallet independently rejects the Zcash recipient.” |
-| 2:25–2:35 | “Mandate lets a treasurer catch both errors before funds move. The wallet holder still controls spending.” |
+- **Mainnet demo.** Use `Mandate2026/mandate-approved.json` and `mandate-tampered.json` under the bundled demo committee. The approved fixture is 0.125 ZEC and expires on 19 January 2027 at 10:46 UTC.
+- **Native signing sequence.** For the reproduced Android/CLI quorum, the dedicated emulator has the device approval key and the explicitly trusted policy from `NativeQuorum/native-quorum-policy.txt`. Reimport `native-quorum-draft.json`, approve as reviewer-a, then merge `native-quorum-reviewer-b.json`. For the tamper segment, import `native-quorum-tampered.json` under the same policy. These short-lived examples expire 24 hours from creation. After expiry, recreate the demonstration using the [Phase 13 provisioning steps](docs/mandate/PHASE13.md#reproduce-phase-13). On another device you can import the public policy and replay the merged example within its validity window. An exported public policy does not transfer signing authority.
+- **Testnet evidence.** Open `TestnetEvidence/execution.json` beside the release verification report. Highlight TXID, height and amount. The source is the historical isolated SDK run. The public files contain no viewing material.
+- **CLI.** From the repository, run the command below with paths adjusted to the extracted bundle. Open its output beside the Android preparation receipt.
 
-## Fixture guide
+```sh
+python3 tools/mandate.py --policy NativeQuorum/native-quorum-policy.txt \
+  verify-preparation NativeQuorum/native-quorum-android.json NativeQuorum/native-quorum-preparation.json
+```
 
-All names use the prefix `mandate-` and suffix `.json`. The positive window ends **2027-01-19 10:46 UTC**. The clock and policy checks remain active. The [local toolkit](BUILD.md) creates a separate committee for later demonstrations.
+## Screen sequence and English voice-over
 
-| File stem | Expected result during the demo window |
-| --- | --- |
-| approved | Two verified keys, 0.125 ZEC, Orchard-only Unified Address, populated memo |
-| mixed | Orchard, Sapling and transparent receivers in one Unified Address, empty memo |
-| tampered | Amount changed to 0.99 ZEC after signing, signature mismatch |
-| invalid | Two approvals over invalid recipient text, wallet rejects recipient |
-| insufficient | One approval, threshold failure |
-| expired | Signed window already closed |
-| network | Signed testnet label conflicts with Mainnet policy |
-| transparent, tex | Valid public address vectors, empty memo, shielded capability required |
-| sapling | Standalone Sapling example subject to the active wallet’s deposit rules. The release test wallet rejected this recipient. |
+| Time | Screen action | Voice-over |
+| --- | --- | --- |
+| 0:00–0:15 | Open **Settings → Mandates**. | “A community can approve a grant in chat, but the treasurer still has to enter the payment in a wallet. Mandate carries the exact committee decision into Unstoppable Wallet.” |
+| 0:15–0:40 | Tap **New proposal**. Show the purpose, amount, public shielded recipient and validity. Create the proposal. Cut to the preloaded signing draft. | “We create a grant for a specific recipient and amount. The purpose, recipient, exact zatoshis, validity window and memo are bound to the decision. The committee can review those same terms before approving.” |
+| 0:40–1:10 | Open the signing draft. Tap **Approve as reviewer-a**. Show one approval. Tap **Merge approvals from file**, select the CLI co-signature, then show **2 of 3 verified**. | “Reviewer A signs using a key generated in Android. Reviewer B signs the same draft separately in the command-line tool. One operator controls these two demo identities. The wallet merges their approvals and verifies two distinct signatures against an explicitly trusted committee.” |
+| 1:10–1:35 | Import the tampered fixture matching the active policy. Show **Mandate rejected**. Reopen the approved copy. | “Here we changed the signed amount. The wallet refuses the altered document. The proposal cannot install its own trusted committee. The same verification works on the exported decision in the desktop tool.” |
+| 1:35–2:00 | Tap **Review payment → Prepare approved payment → Export preparation receipt**. Show the CLI output. | “The native Zcash integration checks the receiver and prepares the approved terms. The empty Mainnet wallet records prepared terms. The Python verifier checks the receipt against the signed decision. No Mainnet payment is sent.” |
+| 2:00–2:25 | Cut to historical Testnet receipts. Highlight **0.05 TAZ**, **4765980** and the TXID. | “In a separate historical Testnet run, sender and recipient SDK wallets observed this payment. A fresh scan is blocked because the original recipient viewing material is unavailable. The exact incoming output address has insufficient evidence, so settlement correspondence remains partial.” |
+| 2:25–2:40 | Show the signed JSON and Security section. | “Approval is an application-level control. The wallet owner retains spending authority. Exported terms are readable, and the isolated replay guard depends on retained local state.” |
+| 2:40–2:55 | Show the public GitHub release and README. | “Mandate makes grant approval reviewable inside the wallet. The open-source repository includes the verified Android APK, checksums, demo files and reproduction instructions.” |
 
-The Orchard and mixed addresses come from the upstream ZcashNu8BridgeTest. Transparent and TEX use [ZIP 320 vectors](https://github.com/zcash/zcash-test-vectors/blob/master/test-vectors/json/zip_0320.json). The Sapling example encodes the first public [Sapling component vector](https://github.com/zcash/zcash-test-vectors/blob/master/test-vectors/json/sapling_key_components.json).
+## Telegram post
 
-## Backup route
+**Mandate · Anteiku**
+Muhammedkarim Murat and Nurzhas Temirbulat
+Governance & Coordination · Unstoppable Open-Source Challenge
 
-If the picker opens Recents, select Downloads from its menu. If the adapter is unavailable, return to Balance and check that ZEC is enabled. Reopen the folder after indexing. If a take fails, record the working steps in separate clips. Use the [actual release captures](docs/mandate/screenshots/final) as clearly labelled stills. Keep the video under three minutes. Put the Telegram post URL into both forms.
+Create a ZEC grant inside Unstoppable Wallet, merge two committee approvals and verify the exact terms before preparing payment. The demo shows a tamper rejection, an exported preparation receipt and the separate historical Testnet evidence.
 
-## Phase 13 walkthrough for a runtime-validated candidate
-
-- **0:00–0:55** — In Android Mandates, create a grant with exact ZEC terms. Show the trusted 2-of-3 policy and export the proposal for review.
-- **0:55–1:45** — Show two provisioned approval identities, merge the signed copies, and open the approved terms. Disclose if one operator controls both identities.
-- **1:45–2:20** — Prepare the payment in Android and verify the exported preparation receipt with the CLI. Leave the Mainnet workflow at preparation.
-- **2:20–2:55** — Show the separate historical Testnet evidence and its TXID. Explain the scope of recipient viewing-key verification and the exact-address limitation. Use the historical evidence label unless the independent verifier has been rerun.
+Video: [attach the recording or insert the published video URL]
+GitHub: https://github.com/muratkareem/mandate
+APK and evidence: https://github.com/muratkareem/mandate/releases/tag/hackathon-governance-v2

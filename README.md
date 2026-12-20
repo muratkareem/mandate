@@ -2,18 +2,18 @@
 
 <img src="docs/mandate/brand/hero.png" alt="Mandate — verify Zcash treasury approvals inside Unstoppable Wallet" width="100%">
 
-A committee approves a **0.125 ZEC workshop grant**. The treasurer imports the signed decision into Unstoppable Wallet, verifies who approved the exact terms, and opens an editable ZEC draft.
+Community treasuries need to carry a grant decision from committee review into a wallet without changing the approved amount, recipient or memo. In **Unstoppable Wallet Android**, Mandate creates proposals, merges approvals from two of three trusted keys and prepares a ZEC payment from the signed terms.
 
 **Team Anteiku** · Zcash Build Weekend 2026
 Governance & Coordination · Unstoppable Open-Source Challenge
 
-**[Download Android APK](https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/Mandate-0.53.4-hackathon-final-debug.apk)** · **[Demo files](https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/Mandate-examples.zip)** · **[Quick start](#quick-start)**
-[Architecture](#architecture) · [Security model](#security-model) · [Latest release](https://github.com/muratkareem/mandate/releases/tag/hackathon-final-v1)
+**[Download Android APK](https://github.com/muratkareem/mandate/releases/download/hackathon-governance-v2/Mandate-phase13-fbc4c31-debug.apk)** · **[Demo files](https://github.com/muratkareem/mandate/releases/download/hackathon-governance-v2/Mandate-examples.zip)** · **[Quick start](#quick-start)**
+[Architecture](#architecture) · [Security model](#security-model) · [Latest release](https://github.com/muratkareem/mandate/releases/tag/hackathon-governance-v2)
 
-**2-of-3 committee approval** · **111 tests passed in the verified release**
+**2-of-3 committee approval** · **139 automated checks passed**
 Native Kotlin and Compose integration · SDK-backed shielded receiver checks · Independent Python/OpenSSL verifier
 
-> Phase 13 development adds native proposals, local committee keys, approval merging, saved proposals, memo commitments and bound payment preparation. The historical isolated Testnet run recorded a payment observed by separate sender and recipient wallets, with a durable local replay guard. A fresh Testnet scan requires the original recipient viewing material. Mainnet Mandate stops at payment preparation; the links above identify the verified Phase 12 release. [Phase 13 results and limits](docs/mandate/PHASE13.md)
+> **Mainnet demo.** Native proposal creation, approval, Zcash receiver validation and payment preparation. The zero-balance demo leaves the payment unsent. **Historical Testnet experiment.** Separate SDK wallets observed a 0.05 TAZ payment. The fresh viewing-key scan is blocked by missing viewing material. Exact output address evidence is insufficient and settlement correspondence remains partial. [Phase 13 evidence and limits](docs/mandate/PHASE13.md)
 
 ## The workshop grant
 
@@ -39,7 +39,7 @@ Anteiku added committee signing and verification tools, the Android review scree
 
 ## Quick start
 
-1. Download the [debug APK](https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/Mandate-0.53.4-hackathon-final-debug.apk), [SHA256SUMS](https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/SHA256SUMS) and [demo ZIP](https://github.com/muratkareem/mandate/releases/download/hackathon-final-v1/Mandate-examples.zip) to the same folder. Use a separate empty Android 9+ test device or compatible emulator with a system PIN. Android 36 ARM64 was verified.
+1. Download the [debug APK](https://github.com/muratkareem/mandate/releases/download/hackathon-governance-v2/Mandate-phase13-fbc4c31-debug.apk), [SHA256SUMS](https://github.com/muratkareem/mandate/releases/download/hackathon-governance-v2/SHA256SUMS) and [demo ZIP](https://github.com/muratkareem/mandate/releases/download/hackathon-governance-v2/Mandate-examples.zip) to the same folder. Use a separate empty Android 9+ test device or compatible emulator with a system PIN. Android 36 ARM64 was verified.
 2. With one test device connected and Android platform-tools installed, run the commands below. Open the app, complete onboarding and security terms if you agree, then create an empty Standard wallet. Enable ZEC and wait for its adapter to start.
 3. Open **Settings → Mandates → Import mandate → Choose mandate file → Downloads → Mandate2026**. If Android Files has yet to index the folder, copy the extracted JSONs through Files.
 4. Import `mandate-approved.json`. Expect **0.125 ZEC**, reviewer-a and reviewer-c verified, and reviewer-b unsigned. Open **Review payment** to see the full recipient, memo, expiry and **Prepared — payment not sent**.
@@ -48,7 +48,7 @@ Anteiku added committee signing and verification tools, the Android review scree
 
 ```sh
 shasum -a 256 -c SHA256SUMS
-adb install -r Mandate-0.53.4-hackathon-final-debug.apk
+adb install -r Mandate-phase13-fbc4c31-debug.apk
 unzip Mandate-examples.zip
 adb push Mandate2026 /sdcard/Download/
 ```
@@ -59,12 +59,14 @@ The public approval window ends **19 January 2027 at 10:46 UTC**. Use the [demo 
 
 ```mermaid
 flowchart TD
-    CLI["Python / OpenSSL signing tools"] --> JSON["Signed JSON"]
+    APP["Android proposal and approval"] --> JSON["Signed JSON"]
+    CLI["Python / OpenSSL signing tools"] --> JSON
     subgraph Mandate["Mandate authorization"]
         JSON --> VERIFY["Ed25519 verifier"]
-        POLICY["Bundled committee policy"] --> VERIFY
+        POLICY["Trusted committee policy"] --> VERIFY
         VERIFY --> SDK["Zcash SDK receiver validation"]
         SDK --> REVIEW["Payment review"]
+        REVIEW --> PREP["Bound preparation and receipt"]
     end
     subgraph Wallet["Wallet spending authority"]
         DRAFT["Native editable Send draft"] --> CONFIRM["Ordinary wallet confirmation"]
@@ -75,16 +77,16 @@ flowchart TD
 | Stage | What runs |
 | --- | --- |
 | Sign | [Python/OpenSSL tooling](tools/mandate.py) binds the decision to ordered, length-prefixed UTF-8 values and a domain separator. The CLI can verify endorsements independently. |
-| Verify | The [Kotlin verifier](walletkit/src/main/java/io/horizontalsystems/walletkit/modules/mandate/MandateVerifier.kt) checks two distinct Ed25519 signatures against a bundled policy, plus schema, network, expiry, mode and integer zatoshis. |
+| Verify | The [Kotlin verifier](walletkit/src/main/java/io/horizontalsystems/walletkit/modules/mandate/MandateVerifier.kt) checks two distinct Ed25519 signatures against a separately trusted policy, plus schema, network, expiry, mode and integer zatoshis. |
 | Validate and review | The [Zcash plugin](walletkit-chain-zcash/src/main/java/io/horizontalsystems/walletkit/chain/zcash/ZcashChainPlugin.kt) uses the SDK fork pinned at `c611f90700`. Compose displays the exact approved terms. |
 | Hand off | An explicit user action rechecks freshness and the recipient before opening the existing address form and editable Send draft. The wallet owns confirmation and any subsequent signing or broadcast. |
 
 ## Security model
 
-- The debug APK trusts its bundled public committee policy, the local clock, the signer devices and the integrity of the wallet. One demo operator holds the three keys. A document cannot install new trusted keys.
-- Anyone holding the JSON can read the amount, recipient, memo, signer IDs and decision. Verification runs on the device. Ordinary wallet network services still operate.
-- Approval is application-level. The holder of the wallet key retains spending authority. Review can be repeated and there is no execution or replay ledger.
-- This debug-signed release uses Mainnet validation and a zero-balance demonstration. No transaction was signed or broadcast on Mainnet or Testnet. Production custody and protocol-enforced threshold spending are outside the demo scope.
+- The debug APK includes a public demo policy. Operators can explicitly review and trust a separate committee. Proposal imports have no authority to replace that policy. The reproduced quorum used two signing identities under one operator.
+- Anyone holding the JSON can read the terms. Local signature checks authenticate approvals. Ordinary wallet network services still operate.
+- Authorization and preparation are application-level. The wallet holder controls ordinary spending. The isolated Testnet replay guard depends on retained local session and PIN-level storage. The app has no shared budget enforcement.
+- Mainnet preparation can return terms only or an unsigned SDK proposal. The historical Testnet execution record is separate. The public CLI checks receipt consistency and has no access to shielded chain observations.
 
 [Full threat model and trust assumptions](docs/mandate/SECURITY.md)
 
@@ -92,14 +94,14 @@ flowchart TD
 
 | Check | Evidence |
 | --- | --- |
-| Automated tests | 19 Mandate JVM · 89 Zcash JVM · 3 Python CLI · 0 failures · 0 skipped |
-| Android runtime | Ten examples, ordinary Send and Receive, draft and Back, both themes and 130% type |
-| APK source | [`234d2b6cf3a1aa92b187ea1c6df52b5090b4a95f`](https://github.com/muratkareem/mandate/commit/234d2b6cf3a1aa92b187ea1c6df52b5090b4a95f) at `hackathon-final-v1` |
-| APK SHA-256 | `3a43980cae4bcb9ae768123cbaa01a8f5426a74fb7667429a5ccd8b0b482dd31` |
+| Automated tests | 34 Mandate JVM · 89 Zcash JVM · 6 Python CLI · 10 Android instrumentation |
+| Android runtime | Clean onboarding, native proposal and signing, independent CLI co-signing, merge, receipt export and verification, four rejection cases, restart and Send |
+| APK source | [`fbc4c319491687845e9da2d378ff8932ec3de1be`](https://github.com/muratkareem/mandate/commit/fbc4c319491687845e9da2d378ff8932ec3de1be) at `hackathon-governance-v2` |
+| APK SHA-256 | `7389b9d5aa9b3c25c65b1a54ac9b6b95f6c19e7cf061c3b293097f5596cabfc8` |
 
 **Use the APK source commit for both entries.** The verified tag identifies the version judges should review. Later README and visual updates on `main` are presentation work.
 
-[Release checks](RELEASE_CHECKLIST.md) · [Build](BUILD.md) · [Demo](DEMO.md) · [Submission](SUBMISSION.md) · [Brand assets](docs/mandate/brand)
+[Verification report](https://github.com/muratkareem/mandate/releases/download/hackathon-governance-v2/VERIFICATION.md) · [Stable fallback](https://github.com/muratkareem/mandate/releases/tag/hackathon-final-v1) · [Build](BUILD.md) · [Demo](DEMO.md) · [Submission](SUBMISSION.md) · [Brand assets](docs/mandate/brand)
 
 ## Team and provenance
 

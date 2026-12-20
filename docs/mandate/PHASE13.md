@@ -10,7 +10,7 @@ The isolated SDK Testnet check passed at height 4,765,918. A disposable sender w
 
 The earlier Fauzec claim reported confirmation at height 4,758,166 while the active SDK chain was above 4,765,000; it did not fund the wallet. Two Valar requests returned HTTP 429 `global_cap`. The public signed document, policy, preparation receipt and execution record are in [Testnet evidence](evidence/phase13-testnet). The execution JSON is local evidence: TXID and height require an independent chain source, while recipient amount and shielded memo require a viewing wallet. The Android test performed the viewing-wallet check. Mainnet Mandate remains a read-only preparation flow, separate from the ordinary editable Send draft.
 
-The stable release remains `hackathon-final-v1` at `234d2b6cf3a1aa92b187ea1c6df52b5090b4a95f`. Phase 13 starts from the presentation commit on main and uses a separate development branch.
+The stable release remains `hackathon-final-v1` at `234d2b6cf3a1aa92b187ea1c6df52b5090b4a95f`. The Governance & Coordination release tags the tested APK source at `fbc4c319491687845e9da2d378ff8932ec3de1be`. Subsequent changes on main update the presentation and submission materials.
 
 ## Integration decision
 
@@ -98,3 +98,5 @@ against the signed authorization window. The default address derived from the
 UFVK binds the provisioned account to the signed recipient. The SDK cannot
 identify the exact incoming output address through this API, so exact address
 evidence is insufficient and settlement correspondence is partial.
+
+Independent reverification status: **BLOCKED — missing viewing material**. The original recipient UFVK is unavailable. The historical evidence bundle can be checked offline. Exact output address remains `insufficient-evidence` and settlement correspondence remains `partial`.
