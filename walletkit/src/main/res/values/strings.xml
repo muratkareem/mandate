@@ -2399,6 +2399,6 @@
     <string name="Mandate_ErrorThreshold" translatable="false">The mandate needs two different authorized approvals.</string>
     <string name="Mandate_ErrorSignature" translatable="false">A signature does not match the payment details or signer.</string>
     <string name="Mandate_ErrorRecipient" translatable="false">The recipient cannot receive a Zcash payment from this wallet.</string>
-    <string name="Mandate_ErrorShielded" translatable="false">The wallet could not validate a shielded memo for this recipient.</string>
+    <string name="Mandate_ErrorShielded" translatable="false">A supported shielded receiver and compatible memo are required.</string>
     <string name="Mandate_ErrorUnavailable" translatable="false">Enable ZEC in the active wallet and use a build with the demo committee configured.</string>
 </resources>

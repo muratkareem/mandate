@@ -29,6 +29,7 @@ import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.IAdapter
 import io.horizontalsystems.walletkit.core.chain.ChainRegistry
+import io.horizontalsystems.walletkit.core.chain.SendMemoSupport
 import io.horizontalsystems.walletkit.entities.Address
 import io.horizontalsystems.walletkit.modules.memo.MemoVisibility
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
@@ -211,12 +212,8 @@ private suspend fun validateZcash(recipient: String, memo: String): MandateError
 
     try {
         validator.validate(Address(recipient, blockchainType = chain))
-        if (memo.isNotEmpty()) {
-            val support = plugin.sendMemoSupport(token, recipient) ?: return MandateError.SHIELDED
-            if (support.visibility != MemoVisibility.Encrypted || memo.encodeToByteArray().size > support.maxBytes) {
-                return MandateError.SHIELDED
-            }
-        }
+        if (plugin !is ShieldedReceiverCheck || !plugin.hasShieldedReceiver(recipient)) return MandateError.SHIELDED
+        return checkRecipientMemo(memo) { plugin.sendMemoSupport(token, recipient) }
     } catch (error: CancellationException) {
         throw error
     } catch (_: AddressValidationError) {
@@ -226,7 +223,19 @@ private suspend fun validateZcash(recipient: String, memo: String): MandateError
     } catch (_: Exception) {
         return MandateError.UNAVAILABLE
     }
-    return null
+}
+
+interface ShieldedReceiverCheck {
+    suspend fun hasShieldedReceiver(address: String): Boolean
+}
+
+internal suspend fun checkRecipientMemo(memo: String, supportForRecipient: suspend () -> SendMemoSupport?): MandateError? {
+    val support = supportForRecipient() ?: return MandateError.SHIELDED
+    return if (support.visibility == MemoVisibility.Encrypted && memo.encodeToByteArray().size <= support.maxBytes) {
+        null
+    } else {
+        MandateError.SHIELDED
+    }
 }
 
 private fun MandateError.messageId(): Int = when (this) {

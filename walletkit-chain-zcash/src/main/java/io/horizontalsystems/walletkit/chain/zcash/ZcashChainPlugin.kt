@@ -21,6 +21,7 @@ import io.horizontalsystems.walletkit.modules.blockchainsettings.BlockchainSetti
 import io.horizontalsystems.walletkit.modules.multiswap.sendtransaction.AbstractSendTransactionService
 import io.horizontalsystems.walletkit.modules.multiswap.sendtransaction.SendTransactionServiceZcash
 import io.horizontalsystems.walletkit.modules.nav3.HSPage
+import io.horizontalsystems.walletkit.modules.mandate.ShieldedReceiverCheck
 import io.horizontalsystems.walletkit.modules.receive.ZcashAddressTypeSelectPage
 import io.horizontalsystems.walletkit.modules.send.address.EnterAddressValidator
 import io.horizontalsystems.walletkit.modules.zcashmigration.ZcashMigrationPage
@@ -55,7 +56,10 @@ class ZcashChainPlugin(
     private val context: () -> Context,
     private val endpointManager: () -> ZcashLightWalletEndpointManager,
     private val localStorage: () -> ILocalStorage,
-) : ChainPlugin {
+) : ChainPlugin, ShieldedReceiverCheck {
+    override suspend fun hasShieldedReceiver(address: String) =
+        ZcashStaticAddressValidator.hasShieldedReceiver(address)
+
 
     override fun sendTransactionData(
         token: Token,

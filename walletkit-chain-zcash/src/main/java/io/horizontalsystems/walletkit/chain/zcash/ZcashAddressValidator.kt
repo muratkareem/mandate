@@ -116,6 +116,12 @@ internal object ZcashStaticAddressValidator {
         backend().isValidSaplingAddr(address) || RustBackend.isSaplingOnlyUnifiedAddress(address)
     }
 
+    suspend fun hasShieldedReceiver(address: String): Boolean = withContext(Dispatchers.IO) {
+        val sdk = backend()
+        sdk.isValidSaplingAddr(address) || (sdk.isValidUnifiedAddr(address) &&
+            (RustBackend.orchardOnlyUnifiedAddress(address) != null || RustBackend.isSaplingOnlyUnifiedAddress(address)))
+    }
+
     // TEX counts as transparent, mirroring ZcashAdapter's AddressType.Tex mapping
     suspend fun isTransparent(address: String): Boolean = withContext(Dispatchers.IO) {
         val backend = backend()
