@@ -1179,7 +1179,7 @@ fun AmountInput(
         },
         textStyle = ColoredTextStyle(
             color = textColor,
-            textStyle = ComposeAppTheme.typography.headline1,
+            textStyle = ComposeAppTheme.typography.entry,
             textAlign = TextAlign.End
         ),
         singleLine = true,
@@ -1192,7 +1192,7 @@ fun AmountInput(
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                     Text(
                         text = "0",
-                        style = ComposeAppTheme.typography.headline1,
+                        style = ComposeAppTheme.typography.entry,
                         color = ComposeAppTheme.colors.grey,
                     )
                 }

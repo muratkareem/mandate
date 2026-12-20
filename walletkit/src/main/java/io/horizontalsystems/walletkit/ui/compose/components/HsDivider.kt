@@ -10,7 +10,7 @@ import io.horizontalsystems.walletkit.ui.compose.ComposeAppTheme
 fun HsDivider(modifier: Modifier = Modifier) {
     Divider(
         thickness = 0.5.dp,
-        color = ComposeAppTheme.colors.line.copy(alpha = 0.72f),
+        color = ComposeAppTheme.colors.divider,
         modifier = modifier
     )
 }

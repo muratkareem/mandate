@@ -91,7 +91,7 @@ fun FormsInput(
                 ComposeAppTheme.colors.lucian
             }
         }
-        else -> if (focused) ComposeAppTheme.colors.jacob else ComposeAppTheme.colors.line
+        else -> if (focused) ComposeAppTheme.colors.focus else ComposeAppTheme.colors.line
     }
 
     val cautionColor = if (state?.errorOrNull is FormsInputStateWarning) {

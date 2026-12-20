@@ -6,8 +6,10 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -76,7 +78,7 @@ private fun IntroSlide(slide: IntroModule.IntroSliderData) {
         modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val artworkSize = minOf(maxWidth, maxHeight * 0.55f, 280.dp)
+        val artworkSize = minOf(maxWidth, maxHeight * 0.48f, 280.dp)
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -87,6 +89,7 @@ private fun IntroSlide(slide: IntroModule.IntroSliderData) {
                 painter = painterResource(image),
                 contentDescription = null,
             )
+            Spacer(Modifier.height(4.dp))
             title3_leah(text = stringResource(slide.title), textAlign = TextAlign.Center)
             body_grey(text = stringResource(slide.subtitle), textAlign = TextAlign.Center)
         }

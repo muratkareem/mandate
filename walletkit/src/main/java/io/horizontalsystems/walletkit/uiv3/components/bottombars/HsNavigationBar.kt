@@ -79,7 +79,7 @@ fun RowScope.HsNavigationBarItem(
     val styledIcon = @Composable {
         val iconColor by animateColorAsState(
             targetValue = colors.iconColor(selected = selected, enabled = enabled),
-            animationSpec = TweenSpec(durationMillis = 150)
+            animationSpec = TweenSpec(durationMillis = WalletUi.selectionMillis)
         )
         // If there's a label, don't have a11y services repeat the icon description.
         val clearSemantics = label != null && (alwaysShowLabel || selected)
@@ -93,7 +93,7 @@ fun RowScope.HsNavigationBarItem(
             val style = MaterialTheme.typography.labelSmall
             val textColor by animateColorAsState(
                 targetValue = colors.textColor(selected = selected, enabled = enabled),
-                animationSpec = TweenSpec(durationMillis = 150)
+                animationSpec = TweenSpec(durationMillis = WalletUi.selectionMillis)
             )
             ProvideTextStyle(value = style, content = {
                 CompositionLocalProvider(
@@ -139,7 +139,7 @@ fun RowScope.HsNavigationBarItem(
     ) {
         val animationProgress: State<Float> = animateFloatAsState(
             targetValue = if (selected) 1f else 0f,
-            animationSpec = TweenSpec(durationMillis = 150)
+            animationSpec = TweenSpec(durationMillis = WalletUi.selectionMillis)
         )
 
         // The entire item is selectable, but only the indicator shows the ripple. To achieve
@@ -274,12 +274,14 @@ private fun NavigationBarItemLayout(
             measurables.first { it.layoutId == IconLayoutIdTag }.measure(looseConstraints)
 
         val totalIndicatorWidth = (48.dp).roundToPx()
-        val animatedIndicatorWidth = (totalIndicatorWidth * animationProgressValue).roundToInt()
-        val indicatorHeight = (32.dp).roundToPx()
+        val indicatorWidth = if (label == null) totalIndicatorWidth else 28.dp.roundToPx()
+        val animatedIndicatorWidth = (indicatorWidth * animationProgressValue).roundToInt()
+        val rippleHeight = 32.dp.roundToPx()
+        val indicatorHeight = if (label == null) rippleHeight else 2.dp.roundToPx()
         val indicatorRipplePlaceable =
             measurables
                 .first { it.layoutId == IndicatorRippleLayoutIdTag }
-                .measure(Constraints.fixed(width = totalIndicatorWidth, height = indicatorHeight))
+                .measure(Constraints.fixed(width = totalIndicatorWidth, height = rippleHeight))
         val indicatorPlaceable =
             measurables
                 .firstOrNull { it.layoutId == IndicatorLayoutIdTag }
@@ -363,8 +365,7 @@ private fun MeasureScope.placeLabelAndIcon(
     return layout(containerWidth, height) {
         indicatorPlaceable?.let {
             val indicatorX = (containerWidth - it.width) / 2
-            val indicatorY = 12.dp.toPx() - 4.dp.toPx()
-            it.placeRelative(indicatorX, indicatorY.roundToInt() + offset)
+            it.placeRelative(indicatorX, 0)
         }
         if (alwaysShowLabel || animationProgress != 0f) {
             labelPlaceable.placeRelative(labelX, labelY.roundToInt() + offset)

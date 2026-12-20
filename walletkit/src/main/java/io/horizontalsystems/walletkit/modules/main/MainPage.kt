@@ -153,14 +153,14 @@ private fun MainScreen(
                             colors = HsNavigationBarItemDefaults.colors(
                                 selectedIconColor = ComposeAppTheme.colors.jacob,
                                 unselectedIconColor = ComposeAppTheme.colors.grey,
-                                indicatorColor = ComposeAppTheme.colors.blade,
+                                indicatorColor = ComposeAppTheme.colors.jacob,
                                 selectedTextColor = ComposeAppTheme.colors.jacob,
                                 unselectedTextColor = ComposeAppTheme.colors.grey,
                             ),
                             label = {
                                 Text(
                                     text = stringResource(destination.mainNavItem.titleRes),
-                                    style = ComposeAppTheme.typography.captionSB,
+                                    style = ComposeAppTheme.typography.navigation,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -169,7 +169,7 @@ private fun MainScreen(
                                 BadgedIcon(destination.badge) {
                                     Icon(
                                         painter = painterResource(destination.mainNavItem.iconRes),
-                                        contentDescription = stringResource(destination.mainNavItem.titleRes)
+                                        contentDescription = null
                                     )
                                 }
                             },

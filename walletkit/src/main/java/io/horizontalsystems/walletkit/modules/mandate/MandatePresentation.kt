@@ -1,39 +1,45 @@
 package io.horizontalsystems.walletkit.modules.mandate
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.ui.compose.ComposeAppTheme
 import io.horizontalsystems.walletkit.ui.compose.WalletUi
+import io.horizontalsystems.walletkit.ui.compose.components.HsDivider
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.ZoneOffset
@@ -41,87 +47,110 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-internal fun MandateHome() {
+internal fun ColumnScope.MandateHome() {
+    val type = ComposeAppTheme.typography
     val colors = ComposeAppTheme.colors
-    MandateContours()
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        MandateHeading(R.string.Mandate_HomeHeading)
-        MandateBody(R.string.Mandate_HomeBody)
-    }
+    Spacer(Modifier.weight(1f))
+    val markSize = if (LocalDensity.current.fontScale > 1.2f) 140.dp else 172.dp
+    MandateMark(Modifier.align(Alignment.CenterHorizontally).size(markSize))
+    Spacer(Modifier.height(WalletUi.sectionSpace))
     Text(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(colors.lawrence, WalletUi.control)
-            .padding(horizontal = WalletUi.gutter, vertical = 12.dp),
-        text = stringResource(R.string.Mandate_Demo),
+        stringResource(R.string.Mandate_HomeHeading),
+        modifier = Modifier.semantics { heading() }.fillMaxWidth(),
+        style = type.title3.copy(fontSize = 28.sp, lineHeight = 33.sp),
+        textAlign = TextAlign.Center,
+        color = colors.leah,
+    )
+    Text(
+        stringResource(R.string.Mandate_HomeBody),
+        modifier = Modifier.padding(top = 12.dp).fillMaxWidth(),
+        style = type.bodyR.copy(lineHeight = 23.sp),
+        textAlign = TextAlign.Center,
         color = colors.grey,
+    )
+    Spacer(Modifier.weight(1.5f))
+    PaymentNote(R.string.Mandate_Demo)
+}
+
+@Composable
+internal fun ColumnScope.MandateImport() {
+    val colors = ComposeAppTheme.colors
+    val type = ComposeAppTheme.typography
+    Spacer(Modifier.weight(1f))
+    Icon(
+        painter = painterResource(R.drawable.file_24),
+        contentDescription = null,
+        tint = colors.jacob,
+        modifier = Modifier.size(40.dp),
+    )
+    Text(stringResource(R.string.Mandate_ImportHeading), color = colors.leah,
+        style = type.title3, modifier = Modifier.padding(top = 20.dp).semantics { heading() })
+    Text(stringResource(R.string.Mandate_ImportBody), color = colors.grey,
+        style = type.bodyR.copy(lineHeight = 24.sp), modifier = Modifier.padding(top = 12.dp))
+    Spacer(Modifier.weight(2f))
+    PaymentNote(R.string.Mandate_FileInfo)
+}
+
+@Composable
+internal fun ColumnScope.MandateVerified(review: MandatePaymentReview) {
+    val colors = ComposeAppTheme.colors
+    val gap = if (LocalDensity.current.fontScale > 1.2f) 14.dp else WalletUi.sectionSpace
+    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            MandateStatus(R.string.Mandate_Verified, colors.remus)
+            MandateAmount(review.payment, showSeal = true)
+        }
+        HsDivider()
+        Committee(review)
+    }
+    Spacer(Modifier.weight(1f))
+    PaymentNote(R.string.Mandate_Unsent)
+}
+
+@Composable
+private fun PaymentNote(@StringRes label: Int) {
+    Text(
+        stringResource(label),
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        textAlign = TextAlign.Center,
         style = ComposeAppTheme.typography.subhead,
+        color = ComposeAppTheme.colors.grey,
     )
 }
 
 @Composable
-internal fun MandateImport() {
+internal fun ColumnScope.MandateRejected(@StringRes reason: Int) {
     val colors = ComposeAppTheme.colors
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(WalletUi.hairline, colors.line, WalletUi.panel)
-            .background(colors.lawrence, WalletUi.panel)
-            .padding(WalletUi.gutter),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(
-            modifier = Modifier.size(WalletUi.iconSize),
-            painter = painterResource(R.drawable.file_24),
-            contentDescription = null,
-            tint = colors.jacob,
-        )
-        MandateHeading(R.string.Mandate_ImportHeading)
-        MandateBody(R.string.Mandate_ImportBody)
+    Spacer(Modifier.weight(1f))
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(painterResource(R.drawable.warning_outline_24), contentDescription = null, tint = colors.lucian)
+            MandateStatus(R.string.Mandate_Rejected, colors.lucian)
+        }
+        Text(stringResource(reason), color = colors.leah, style = ComposeAppTheme.typography.title3)
     }
-}
-
-@Composable
-internal fun MandateVerified(review: MandatePaymentReview) {
-    MandateStatus(R.string.Mandate_Verified, R.drawable.shield_check_filled_24, ComposeAppTheme.colors.remus)
-    MandateAmount(review.payment)
-    MandateApprovals(review)
-}
-
-@Composable
-internal fun MandateRejected(@StringRes reason: Int) {
-    val colors = ComposeAppTheme.colors
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(colors.lucian.copy(alpha = 0.08f), WalletUi.panel)
-            .border(WalletUi.hairline, colors.lucian.copy(alpha = 0.42f), WalletUi.panel)
-            .padding(WalletUi.gutter),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        MandateStatus(R.string.Mandate_Rejected, R.drawable.warning_octagon_24, colors.lucian)
-        Text(
-            text = stringResource(reason),
-            style = ComposeAppTheme.typography.headline1,
-            color = colors.leah,
-        )
-    }
+    Spacer(Modifier.weight(2f))
+    PaymentNote(R.string.Mandate_Unsent)
 }
 
 @Composable
 internal fun MandatePrepared(review: MandatePaymentReview) {
     val payment = review.payment
     val colors = ComposeAppTheme.colors
-    MandateStatus(R.string.Mandate_Prepared, R.drawable.file_24, colors.jacob)
-    MandateAmount(payment)
+    val identifier = ComposeAppTheme.typography.identifier.copy(textDirection = TextDirection.Ltr)
+    MandateStatus(R.string.Mandate_Prepared, colors.jacob)
+    Spacer(Modifier.height(8.dp))
     SelectionContainer {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            MandateField(R.string.Mandate_Recipient, payment.recipient, identifier = true)
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            MandateAmount(payment)
+            HsDivider()
+            MandateField(R.string.Mandate_Recipient, payment.recipient, identifier)
+            if (payment.memo.isNotEmpty()) MandateField(R.string.Mandate_Memo, payment.memo)
             MandateField(R.string.Mandate_Network, stringResource(R.string.Mandate_Mainnet))
             MandateField(R.string.Mandate_Expires, mandateExpiry.format(Instant.ofEpochSecond(payment.expiresAt)))
-            if (payment.memo.isNotEmpty()) MandateField(R.string.Mandate_Memo, payment.memo)
-            MandateApprovals(review)
-            MandateField(R.string.Mandate_Reference, payment.id, identifier = true)
+            HsDivider()
+            Committee(review, Modifier.padding(top = 8.dp))
+            MandateField(R.string.Mandate_Reference, payment.id, identifier.copy(fontSize = 14.sp))
         }
     }
 }
@@ -130,173 +159,135 @@ private val mandateExpiry = DateTimeFormatter.ofPattern("d MMM uuuu, HH:mm:ss 'U
     .withZone(ZoneOffset.UTC)
 
 @Composable
-private fun MandateAmount(payment: MandatePayload) {
+private fun MandateAmount(payment: MandatePayload, showSeal: Boolean = false) {
     val colors = ComposeAppTheme.colors
+    val type = ComposeAppTheme.typography
     val amount = BigDecimal.valueOf(payment.amountZatoshi, 8).stripTrailingZeros().toPlainString()
-    SelectionContainer {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(colors.lawrence, WalletUi.panel)
-                .border(WalletUi.hairline, colors.line, WalletUi.panel)
-                .padding(WalletUi.gutter),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(stringResource(R.string.Mandate_Amount), color = colors.grey, style = ComposeAppTheme.typography.subhead)
-            Text("$amount ZEC", color = colors.leah, style = ComposeAppTheme.typography.title1)
-            Text(payment.purpose, color = colors.leah, style = ComposeAppTheme.typography.bodyR)
+    val compact = amount.length > 6
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = buildAnnotatedString {
+                    append(amount)
+                    withStyle(type.unit.copy(color = colors.grey).toSpanStyle()) { append(" " + payment.asset) }
+                },
+                style = (if (compact) type.title3 else type.figure).copy(
+                    textDirection = TextDirection.Ltr, fontFeatureSettings = "tnum",
+                ),
+                color = colors.leah,
+                modifier = Modifier.weight(1f),
+            )
+            if (showSeal && amount.length <= 5 && LocalDensity.current.fontScale <= 1.2f) {
+                MandateMark(Modifier.size(60.dp), verified = true)
+            }
         }
+        Text(payment.purpose, color = colors.leah, style = type.body)
     }
 }
 
 @Composable
-private fun MandateApprovals(review: MandatePaymentReview) {
+private fun Committee(review: MandatePaymentReview, modifier: Modifier = Modifier) {
     val colors = ComposeAppTheme.colors
-    val segmentShape = RoundedCornerShape(2.dp)
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    val type = ComposeAppTheme.typography
+    Column(modifier) {
         Text(
-            text = stringResource(R.string.Mandate_Approvals),
-            style = ComposeAppTheme.typography.subhead,
-            color = colors.grey,
+            stringResource(R.string.Mandate_Approvals),
+            style = type.section, color = colors.leah,
+            modifier = Modifier.semantics { heading() },
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            repeat(review.committeeSize) { slot ->
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(5.dp)
-                        .background(if (slot < review.approvalCount) colors.remus else colors.line, segmentShape),
+            Text(
+                stringResource(R.string.Mandate_VerifiedCount, review.approvalCount, review.members.size),
+                style = type.subheadSB, color = colors.remus, modifier = Modifier.padding(end = 8.dp),
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (review.approvalCount >= MandatePolicy.REQUIRED_APPROVALS) {
+                    Icon(
+                        painter = painterResource(R.drawable.icon_check_1_24),
+                        contentDescription = stringResource(R.string.Mandate_ThresholdMet),
+                        modifier = Modifier.size(18.dp),
+                        tint = colors.remus
+                    )
+                }
+                Text(
+                    stringResource(R.string.Mandate_Threshold, MandatePolicy.REQUIRED_APPROVALS),
+                    style = type.subhead, color = colors.grey,
                 )
             }
         }
-        Text(
-            text = stringResource(R.string.Mandate_VerifiedCount, review.approvalCount, review.committeeSize),
-            style = ComposeAppTheme.typography.headline2,
-            color = colors.leah,
-        )
-        Text(
-            text = stringResource(R.string.Mandate_Threshold, MandatePolicy.REQUIRED_APPROVALS),
-            style = ComposeAppTheme.typography.subhead,
-            color = colors.grey,
-        )
-        Text(review.approvers, color = colors.grey, style = ComposeAppTheme.typography.subheadR)
-    }
-}
-
-@Composable
-private fun MandateStatus(@StringRes label: Int, @DrawableRes icon: Int, color: Color) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            tint = color,
-        )
-        Text(
-            text = stringResource(label),
-            color = color,
-            style = ComposeAppTheme.typography.headline2,
-            modifier = Modifier.semantics { heading() },
-        )
-    }
-}
-
-@Composable
-private fun MandateField(@StringRes label: Int, value: String, identifier: Boolean = false) {
-    val colors = ComposeAppTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(stringResource(label), color = colors.grey, style = ComposeAppTheme.typography.subhead)
-        Text(
-            text = value,
-            color = colors.leah,
-            style = if (identifier) {
-                ComposeAppTheme.typography.subheadR.copy(fontFamily = FontFamily.Monospace)
-            } else {
-                ComposeAppTheme.typography.bodyR
-            },
-        )
-    }
-}
-
-@Composable
-private fun MandateHeading(@StringRes label: Int) {
-    Text(
-        text = stringResource(label),
-        style = ComposeAppTheme.typography.title3,
-        color = ComposeAppTheme.colors.leah,
-        modifier = Modifier.semantics { heading() },
-    )
-}
-
-@Composable
-private fun MandateBody(@StringRes copy: Int) {
-    Text(
-        text = stringResource(copy),
-        style = ComposeAppTheme.typography.bodyR,
-        color = ComposeAppTheme.colors.grey,
-    )
-}
-
-@Composable
-private fun MandateContours() {
-    val colors = ComposeAppTheme.colors
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(136.dp)
-            .background(colors.lawrence, WalletUi.panel)
-            .border(WalletUi.hairline, colors.line, WalletUi.panel)
-            .drawWithCache {
-                val contour = Path().apply {
-                    moveTo(19f, 71f)
-                    cubicTo(29f, 48f, 24f, 19f, 71f, 19f)
-                    cubicTo(103f, 19f, 127f, 0f, 152f, 21f)
-                    cubicTo(174f, 40f, 140f, 51f, 167f, 68f)
-                    cubicTo(199f, 87f, 175f, 116f, 145f, 119f)
-                    cubicTo(104f, 123f, 101f, 104f, 76f, 116f)
-                    cubicTo(46f, 132f, 6f, 105f, 19f, 71f)
-                    close()
-                }
-                val scale = size.height / 148f
-                val origin = Offset(size.width / 2f - 98f * scale, 5f * scale)
-                onDrawBehind {
-                    withTransform({
-                        translate(origin.x, origin.y)
-                        scale(scale, scale, Offset.Zero)
-                    }) {
-                        repeat(8) { index ->
-                            val inset = 1f - index * 0.075f
-                            withTransform({
-                                translate(index * 1.25f, index * 0.55f)
-                                scale(inset, inset, Offset(98f, 68f))
-                            }) {
-                                drawPath(
-                                    path = contour,
-                                    color = colors.jacob.copy(alpha = 0.32f + index * 0.065f),
-                                    style = Stroke(width = 0.85f / (scale * inset)),
-                                )
-                            }
+        review.members.forEachIndexed { index, member ->
+            val verified = member in review.signers
+            val line = colors.line
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true) {}
+                    .drawBehind {
+                        val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Ltr) {
+                            14.dp.toPx()
+                        } else {
+                            size.width - 14.dp.toPx()
+                        }
+                        val gap = 15.dp.toPx()
+                        if (index > 0) drawLine(line, Offset(x, 0f), Offset(x, center.y - gap), 1.dp.toPx())
+                        if (index < review.members.lastIndex) {
+                            drawLine(line, Offset(x, center.y + gap), Offset(x, size.height), 1.dp.toPx())
                         }
                     }
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (verified) {
+                    MandateMark(Modifier.size(28.dp), verified = true)
+                } else {
+                    val neutral = colors.andy
+                    Spacer(Modifier.size(28.dp).drawBehind {
+                        drawCircle(neutral, 9.dp.toPx(), style = Stroke(1.dp.toPx()))
+                        drawLine(neutral, Offset(center.x - 4.dp.toPx(), center.y),
+                            Offset(center.x + 4.dp.toPx(), center.y), 1.5.dp.toPx())
+                    })
                 }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.shield_24),
-            contentDescription = null,
-            tint = colors.jacob,
-            modifier = Modifier.size(30.dp),
-        )
+                Text(member, modifier = Modifier.weight(1f), style = type.subhead, color = colors.leah)
+                Text(
+                    stringResource(if (verified) R.string.Mandate_Signed else R.string.Mandate_Absent),
+                    style = type.subhead, color = if (verified) colors.remus else colors.grey,
+                    textAlign = TextAlign.End, modifier = Modifier.widthIn(max = 120.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MandateStatus(@StringRes label: Int, color: Color) {
+    Text(
+        stringResource(label),
+        modifier = Modifier.semantics {
+            heading()
+            liveRegion = LiveRegionMode.Polite
+        },
+        style = ComposeAppTheme.typography.section,
+        color = color,
+    )
+}
+
+@Composable
+private fun MandateField(
+    @StringRes label: Int,
+    value: String,
+    style: TextStyle = ComposeAppTheme.typography.bodyR
+) {
+    val colors = ComposeAppTheme.colors
+    val type = ComposeAppTheme.typography
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(label), color = colors.grey, style = type.subhead)
+        Text(value, color = colors.leah, style = style)
     }
 }

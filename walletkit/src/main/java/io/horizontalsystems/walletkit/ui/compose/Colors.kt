@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 @Stable
 class Colors(
     jacob: Color,
+    contourEnd: Color,
     remus: Color,
     lucian: Color,
     tyler: Color,
@@ -46,13 +47,19 @@ class Colors(
     val red50 = Red50
     val red20 = Red20
 
-    val actionFill = Color(0xFFF5B83D)
-    val onAction = Color(0xFF161B2A)
+    val actionFill = Color(0xFFF0BF69)
+    val onAction = Color(0xFF151B28)
+
+    val divider get() = line.copy(alpha = 0.75f)
+    val disabledContent get() = grey
+    val focus get() = jacob
 
     //themed colors
     var grey by mutableStateOf(grey)
         private set
     var line by mutableStateOf(line)
+        private set
+    var contourEnd by mutableStateOf(contourEnd)
         private set
     var jacob by mutableStateOf(jacob)
         private set
@@ -80,6 +87,7 @@ class Colors(
     fun update(other: Colors) {
         grey = other.grey
         line = other.line
+        contourEnd = other.contourEnd
         jacob = other.jacob
         remus = other.remus
         lucian = other.lucian
@@ -94,6 +102,7 @@ class Colors(
     }
 
     fun copy(): Colors = Colors(
+        contourEnd = contourEnd,
         jacob = jacob,
         remus = remus,
         lucian = lucian,

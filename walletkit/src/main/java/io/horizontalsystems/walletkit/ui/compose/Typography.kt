@@ -32,7 +32,12 @@ class Typography internal constructor(
     val micro: TextStyle,
     val microSB: TextStyle,
 ) {
-
+    val entry = title3.copy(fontFeatureSettings = "tnum")
+    val figure = title1.copy(fontSize = 46.sp, letterSpacing = (-1.4).sp)
+    val unit = headline1.copy(fontWeight = FontWeight.Medium)
+    val section = headline2.copy(letterSpacing = (-0.15).sp)
+    val identifier = subheadR.copy(fontFamily = FontFamily.Monospace, fontSize = 15.sp, lineHeight = 22.sp)
+    val navigation = captionSB.copy(fontSize = 11.sp, lineHeight = 15.sp)
 
     constructor(
         defaultFontFamily: FontFamily = manropeFont,

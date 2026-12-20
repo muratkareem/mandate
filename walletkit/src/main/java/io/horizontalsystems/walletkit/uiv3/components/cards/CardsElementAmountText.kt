@@ -2,7 +2,6 @@ package io.horizontalsystems.walletkit.uiv3.components.cards
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,20 +31,19 @@ fun CardsElementAmountText(
         modifier = Modifier
             .fillMaxWidth()
             .background(ComposeAppTheme.colors.tyler)
-            .padding(horizontal = WalletUi.gutter, vertical = 18.dp),
+            .padding(horizontal = WalletUi.gutter, vertical = 16.dp),
     ) {
         Text(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onClickTitle
-                ),
+                .clickable(onClick = onClickTitle),
             text = title.text,
-            style = ComposeAppTheme.typography.title2М,
-            color = title.color ?: ComposeAppTheme.colors.leah,
-            maxLines = 1
+            style = when {
+                title.text.length > 12 -> ComposeAppTheme.typography.entry
+                title.text.length > 8 -> ComposeAppTheme.typography.title2R
+                else -> ComposeAppTheme.typography.figure
+            },
+            color = title.color ?: ComposeAppTheme.colors.leah
         )
         Row(
             modifier = Modifier
@@ -56,13 +53,9 @@ fun CardsElementAmountText(
         ) {
             Text(
                 modifier = Modifier
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onClickSubtitle
-                    ),
+                    .clickable(onClick = onClickSubtitle),
                 text = body.text,
-                style = ComposeAppTheme.typography.body,
+                style = ComposeAppTheme.typography.subhead,
                 color = body.color ?: ComposeAppTheme.colors.grey,
                 maxLines = 1
             )

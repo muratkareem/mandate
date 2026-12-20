@@ -827,6 +827,8 @@
     <string name="Settings_BaseCurrency">Devise de base</string>
     <string name="Settings_Language">Langue</string>
     <string name="Settings_Theme">Thème</string>
+    <string name="Terms_Progress">%1$d sur %2$d cochés</string>
+    <string name="Terms_ProgressScroll">%1$d sur %2$d cochés · Faites défiler</string>
     <string name="Settings_Terms">Conditions de sécurité</string>
     <string name="Settings_Privacy">Confidentialité</string>
     <string name="Settings_ShareThisWallet">Parler à vos amis</string>

@@ -5,10 +5,9 @@ import java.time.Instant
 /** An immutable review. It carries no wallet, spend capability, or transaction proposal. */
 internal class MandatePaymentReview private constructor(
     val payment: MandatePayload,
-    signers: List<String>,
-    val committeeSize: Int,
+    val signers: List<String>,
+    val members: List<String>,
 ) {
-    val approvers: String = signers.joinToString(", ")
     val approvalCount: Int = signers.size
 
     companion object {
@@ -27,7 +26,7 @@ internal class MandatePaymentReview private constructor(
             if (payment.expiresAt <= clock().epochSecond) {
                 return MandatePreparation.Failed(MandateError.EXPIRED)
             }
-            return MandatePreparation.Ready(MandatePaymentReview(payment, verification.signers, verifier.committeeSize))
+            return MandatePreparation.Ready(MandatePaymentReview(payment, verification.signers, verifier.committeeMembers))
         }
     }
 }

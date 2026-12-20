@@ -52,7 +52,7 @@ fun SubscriptionBannerView(
             .background(colors.lawrence)
             .border(WalletUi.hairline, colors.line, WalletUi.panel)
             .clickable(onClick = onClick)
-            .padding(WalletUi.gutter),
+            .padding(horizontal = WalletUi.gutter, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

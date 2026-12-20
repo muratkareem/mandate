@@ -22,42 +22,48 @@ import androidx.compose.ui.unit.dp
 
 
 val lightPalette = Colors(
-    jacob = Color(0xFF895100),
-    remus = Color(0xFF1C7257),
-    lucian = Color(0xFFAE3549),
-    tyler = Color(0xFFF2F4F8),
-    leah = Color(0xFF171D2E),
+    jacob = Color(0xFF885011),
+    contourEnd = Color(0xFFB56B22),
+    remus = Color(0xFF14674C),
+    lucian = Color(0xFFA33240),
+    tyler = Color(0xFFF7F6F2),
+    leah = Color(0xFF182130),
     lawrence = Color.White,
     laguna = Color(0xFF315E99),
     raina = Color(0xBFFFFFFF),
-    andy = Color(0xFF69758B),
-    blade = Color(0xFFE7EBF3),
+    andy = Color(0xFF626C7A),
+    blade = Color(0xFFEAE9E4),
     ocean = Color(0xFF245CA4),
-    grey = Color(0xFF536077),
-    line = Color(0xFFD4DCE9),
+    grey = Color(0xFF505C6A),
+    line = Color(0xFFDCDDD9),
 )
 
 val darkPalette = Colors(
-    jacob = Color(0xFFF5B83D),
-    remus = Color(0xFF76CDB0),
-    lucian = Color(0xFFF48F9A),
-    tyler = Color(0xFF121626),
-    leah = Color(0xFFF5F6FA),
-    lawrence = Color(0xFF1B2032),
+    jacob = Color(0xFFF0BF69),
+    contourEnd = Color(0xFFE58945),
+    remus = Color(0xFF80D6B5),
+    lucian = Color(0xFFF48F8A),
+    tyler = Color(0xFF0D121F),
+    leah = Color(0xFFF6F4EE),
+    lawrence = Color(0xFF161D2C),
     laguna = Color(0xFF91B6EB),
     raina = Color(0x226F7D9E),
-    andy = Color(0xFF8D9AB2),
-    blade = Color(0xFF253048),
+    andy = Color(0xFF909CB1),
+    blade = Color(0xFF222C3E),
     ocean = Color(0xFF9DBFF2),
-    grey = Color(0xFFAAB5CA),
-    line = Color(0xFF364059),
+    grey = Color(0xFFAAB4C5),
+    line = Color(0xFF303A4D),
 )
 
 // Shared geometry for new and migrated Compose surfaces.
 object WalletUi {
     val gutter = 16.dp
+    val pageInset = 20.dp
+    val sectionSpace = 24.dp
+    val compact = RoundedCornerShape(8.dp)
+    const val selectionMillis = 160
     val control = RoundedCornerShape(12.dp)
-    val panel = RoundedCornerShape(16.dp)
+    val panel = RoundedCornerShape(14.dp)
     val touchTarget = 48.dp
     val iconSize = 24.dp
     val hairline = 1.dp

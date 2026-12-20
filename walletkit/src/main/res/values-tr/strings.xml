@@ -588,6 +588,8 @@
     <string name="Settings_BaseCurrency">Para birimi</string>
     <string name="Settings_Language">Dil</string>
     <string name="Settings_Theme">Tema</string>
+    <string name="Terms_Progress">%1$d/%2$d seçildi</string>
+    <string name="Terms_ProgressScroll">%1$d/%2$d seçildi · Aşağı kaydırın</string>
     <string name="Settings_Terms">Şartlar</string>
     <string name="Settings_Privacy">Gizlilik</string>
     <string name="Settings_ShareThisWallet">Arkadaşlarına bahset</string>

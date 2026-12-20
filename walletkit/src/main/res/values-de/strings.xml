@@ -827,6 +827,8 @@
     <string name="Settings_BaseCurrency">Basiswährung</string>
     <string name="Settings_Language">Sprache</string>
     <string name="Settings_Theme">Thema</string>
+    <string name="Terms_Progress">%1$d von %2$d ausgewählt</string>
+    <string name="Terms_ProgressScroll">%1$d von %2$d ausgewählt · Weiter scrollen</string>
     <string name="Settings_Terms">Sicherheitsbedingungen</string>
     <string name="Settings_Privacy">Privatsphäre</string>
     <string name="Settings_ShareThisWallet">Freunden erzählen</string>

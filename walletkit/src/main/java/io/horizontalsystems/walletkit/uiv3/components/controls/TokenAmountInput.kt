@@ -2,8 +2,9 @@ package io.horizontalsystems.walletkit.uiv3.components.controls
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,6 +28,7 @@ import io.horizontalsystems.walletkit.entities.Currency
 import io.horizontalsystems.walletkit.modules.multiswap.AmountInput
 import io.horizontalsystems.walletkit.modules.multiswap.FiatAmountInput
 import io.horizontalsystems.walletkit.ui.compose.ComposeAppTheme
+import io.horizontalsystems.walletkit.ui.compose.WalletUi
 import io.horizontalsystems.walletkit.ui.compose.components.BadgeText
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellLeftCoinIcon
 import io.horizontalsystems.walletkit.ui.compose.components.HSpacer
@@ -89,63 +91,53 @@ fun AvailableBalanceRow(
     showClear: Boolean = false,
 ) {
     if (balanceToken != null && (availableBalance != null || showPlaceholder)) {
-        val clickable = availableBalance != null && onAvailableBalanceClick != null
+        val balanceAction = onAvailableBalanceClick.takeIf { availableBalance != null }
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 16.dp, start = 16.dp, end = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.fillMaxWidth().padding(start = WalletUi.gutter, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                modifier = if (clickable) {
-                    Modifier.clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onAvailableBalanceClick!!,
-                    )
-                } else {
-                    Modifier
-                },
-                text = stringResource(
-                    R.string.Send_Available,
-                    availableBalance?.let {
-                        App.numberFormatter.formatCoinFull(it, balanceToken.coin.code, balanceToken.decimals)
-                    } ?: "---"
-                ),
-                style = ComposeAppTheme.typography.caption,
-                color = if (clickable) ComposeAppTheme.colors.ocean else ComposeAppTheme.colors.grey,
-            )
-
-            if (showClear) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .sizeIn(minHeight = WalletUi.touchTarget)
+                    .then(if (balanceAction != null) Modifier.clickable(onClick = balanceAction) else Modifier),
+                contentAlignment = Alignment.CenterStart
+            ) {
                 Text(
-                    modifier = Modifier.clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = { onClearClick?.invoke() }
+                    text = stringResource(
+                        R.string.Send_Available,
+                        availableBalance?.let {
+                            App.numberFormatter.formatCoinFull(it, balanceToken.coin.code, balanceToken.decimals)
+                        } ?: "---"
                     ),
-                    text = stringResource(R.string.Action_Clear),
-                    style = ComposeAppTheme.typography.caption,
-                    color = ComposeAppTheme.colors.ocean,
+                    style = ComposeAppTheme.typography.captionSB,
+                    color = if (balanceAction != null) ComposeAppTheme.colors.jacob else ComposeAppTheme.colors.grey
                 )
+            }
+            if (showClear) {
+                BalanceShortcut(stringResource(R.string.Action_Clear)) { onClearClick?.invoke() }
             } else if (onPercentClick != null) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    for (percent in listOf(25, 50, 75)) {
-                        Text(
-                            modifier = Modifier.clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClick = { onPercentClick(percent) }
-                            ),
-                            text = "$percent%",
-                            style = ComposeAppTheme.typography.caption,
-                            color = ComposeAppTheme.colors.ocean,
-                        )
-                    }
+                for (percent in listOf(25, 50, 75)) {
+                    BalanceShortcut("$percent%") { onPercentClick(percent) }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun BalanceShortcut(title: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .sizeIn(minWidth = WalletUi.touchTarget, minHeight = WalletUi.touchTarget)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = title,
+            style = ComposeAppTheme.typography.captionSB,
+            color = ComposeAppTheme.colors.jacob
+        )
     }
 }
 

@@ -94,13 +94,14 @@ fun TermsScreen(
             )
         )
     ) {
+        val scroll = rememberScrollState()
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scroll)
             ) {
                 VSpacer(12.dp)
 
@@ -138,6 +139,16 @@ fun TermsScreen(
 
             if (viewModel.isAcceptButtonVisible) {
                 HsDivider()
+                val terms = viewModel.termsViewItems
+                Text(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = WalletUi.gutter).padding(top = 12.dp),
+                    text = stringResource(
+                        if (scroll.canScrollForward) R.string.Terms_ProgressScroll else R.string.Terms_Progress,
+                        terms.count { it.checked }, terms.size
+                    ),
+                    style = ComposeAppTheme.typography.subhead,
+                    color = if (viewModel.buttonEnabled) ComposeAppTheme.colors.remus else ComposeAppTheme.colors.grey
+                )
                 HSButton(
                     modifier = Modifier
                         .fillMaxWidth()

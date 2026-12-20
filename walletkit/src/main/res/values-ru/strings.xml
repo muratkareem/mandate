@@ -829,6 +829,8 @@
     <string name="Settings_BaseCurrency">Базовая валюта</string>
     <string name="Settings_Language">Язык</string>
     <string name="Settings_Theme">Тема</string>
+    <string name="Terms_Progress">Выбрано %1$d из %2$d</string>
+    <string name="Terms_ProgressScroll">Выбрано %1$d из %2$d · Прокрутите вниз</string>
     <string name="Settings_Terms">Условия безопасности</string>
     <string name="Settings_Privacy">Конфиденциальность</string>
     <string name="Settings_ShareThisWallet">Рассказать друзьям</string>

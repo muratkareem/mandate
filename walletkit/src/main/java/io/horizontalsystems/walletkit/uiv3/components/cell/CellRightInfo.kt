@@ -38,7 +38,7 @@ fun CellRightInfo(
             Text(
                 text = it.text,
                 textAlign = TextAlign.End,
-                style = ComposeAppTheme.typography.subhead,
+                style = ComposeAppTheme.typography.subhead.copy(fontFeatureSettings = "tnum"),
                 color = it.color ?: ComposeAppTheme.colors.grey,
             )
         }
@@ -46,7 +46,7 @@ fun CellRightInfo(
             Text(
                 text = title.text,
                 textAlign = TextAlign.End,
-                style = ComposeAppTheme.typography.headline2,
+                style = ComposeAppTheme.typography.headline2.copy(fontFeatureSettings = "tnum"),
                 color = when {
                     title.color != null -> title.color
                     title.dimmed -> ComposeAppTheme.colors.andy
@@ -58,7 +58,7 @@ fun CellRightInfo(
             Text(
                 text = it.text,
                 textAlign = TextAlign.End,
-                style = ComposeAppTheme.typography.subheadSB,
+                style = ComposeAppTheme.typography.subheadSB.copy(fontFeatureSettings = "tnum"),
                 color = it.color ?: ComposeAppTheme.colors.leah,
             )
         }
@@ -67,7 +67,7 @@ fun CellRightInfo(
             Text(
                 text = it.text,
                 textAlign = TextAlign.End,
-                style = ComposeAppTheme.typography.subhead,
+                style = ComposeAppTheme.typography.subhead.copy(fontFeatureSettings = "tnum"),
                 color = when {
                     it.color != null -> it.color
                     it.dimmed -> ComposeAppTheme.colors.andy

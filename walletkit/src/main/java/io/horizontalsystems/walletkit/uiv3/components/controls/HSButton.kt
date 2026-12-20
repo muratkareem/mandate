@@ -156,14 +156,14 @@ private fun getButtonProps(size: ButtonSize, style: ButtonStyle, variant: Button
                     backgroundColor = ComposeAppTheme.colors.actionFill
                     contentColor = ComposeAppTheme.colors.onAction
                     disabledBackgroundColor = ComposeAppTheme.colors.blade
-                    disabledContentColor = ComposeAppTheme.colors.andy
+                    disabledContentColor = ComposeAppTheme.colors.disabledContent
                 }
 
                 ButtonStyle.Transparent -> {
                     backgroundColor = ComposeAppTheme.colors.transparent
                     contentColor = ComposeAppTheme.colors.jacob
                     disabledBackgroundColor = ComposeAppTheme.colors.transparent
-                    disabledContentColor = ComposeAppTheme.colors.andy
+                    disabledContentColor = ComposeAppTheme.colors.disabledContent
                 }
             }
         }
@@ -175,13 +175,13 @@ private fun getButtonProps(size: ButtonSize, style: ButtonStyle, variant: Button
                             backgroundColor = ComposeAppTheme.colors.blade
                             contentColor = ComposeAppTheme.colors.leah
                             disabledBackgroundColor = ComposeAppTheme.colors.blade
-                            disabledContentColor = ComposeAppTheme.colors.andy
+                            disabledContentColor = ComposeAppTheme.colors.disabledContent
                         }
                         ButtonSize.Small -> {
                             backgroundColor = ComposeAppTheme.colors.blade
                             contentColor = ComposeAppTheme.colors.leah
                             disabledBackgroundColor = ComposeAppTheme.colors.blade
-                            disabledContentColor = ComposeAppTheme.colors.andy
+                            disabledContentColor = ComposeAppTheme.colors.disabledContent
                         }
                     }
 
@@ -191,7 +191,7 @@ private fun getButtonProps(size: ButtonSize, style: ButtonStyle, variant: Button
                     backgroundColor = ComposeAppTheme.colors.transparent
                     contentColor = ComposeAppTheme.colors.leah
                     disabledBackgroundColor = ComposeAppTheme.colors.transparent
-                    disabledContentColor = ComposeAppTheme.colors.andy
+                    disabledContentColor = ComposeAppTheme.colors.disabledContent
                 }
             }
         }
@@ -201,14 +201,14 @@ private fun getButtonProps(size: ButtonSize, style: ButtonStyle, variant: Button
                     backgroundColor = ComposeAppTheme.colors.lucian
                     contentColor = ComposeAppTheme.colors.lawrence
                     disabledBackgroundColor = ComposeAppTheme.colors.blade
-                    disabledContentColor = ComposeAppTheme.colors.andy
+                    disabledContentColor = ComposeAppTheme.colors.disabledContent
                 }
 
                 ButtonStyle.Transparent -> {
                     backgroundColor = ComposeAppTheme.colors.transparent
                     contentColor = ComposeAppTheme.colors.lucian
                     disabledBackgroundColor = ComposeAppTheme.colors.transparent
-                    disabledContentColor = ComposeAppTheme.colors.andy
+                    disabledContentColor = ComposeAppTheme.colors.disabledContent
                 }
             }
         }

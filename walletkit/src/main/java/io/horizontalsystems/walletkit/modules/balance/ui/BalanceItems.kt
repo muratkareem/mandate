@@ -4,11 +4,14 @@ import android.view.View
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -67,6 +70,7 @@ import io.horizontalsystems.walletkit.modules.send.v2.SendV2Page
 import io.horizontalsystems.walletkit.modules.sendtokenselect.SendTokenSelectPage
 import io.horizontalsystems.walletkit.ui.compose.ComposeAppTheme
 import io.horizontalsystems.walletkit.ui.compose.HSSwipeRefresh
+import io.horizontalsystems.walletkit.ui.compose.WalletUi
 import io.horizontalsystems.walletkit.ui.compose.components.HsIconButton
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
@@ -569,27 +573,38 @@ private fun copyAddressAndShowSuccess(
 }
 
 @Composable
-fun BalanceActionButton(
+fun RowScope.BalanceActionButton(
     variant: ButtonVariant = ButtonVariant.Primary,
     @DrawableRes icon: Int,
     title: String,
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
+    val colors = ComposeAppTheme.colors
+    val ink = when {
+        !enabled -> colors.grey
+        variant == ButtonVariant.Primary -> colors.jacob
+        else -> colors.leah
+    }
     Column(
+        modifier = Modifier
+            .weight(1f)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        HSIconButton(
-            variant = variant,
-            icon = painterResource(icon),
-            contentDescription = title,
-            enabled = enabled,
-            onClick = onClick
+        Icon(
+            modifier = Modifier.size(WalletUi.iconSize),
+            painter = painterResource(icon),
+            contentDescription = null,
+            tint = ink
         )
-        VSpacer(8.dp)
-        caption_grey(
+        VSpacer(6.dp)
+        Text(
             text = title,
-            maxLines = 1
+            style = ComposeAppTheme.typography.captionSB,
+            color = ink,
+            textAlign = TextAlign.Center
         )
     }
 }

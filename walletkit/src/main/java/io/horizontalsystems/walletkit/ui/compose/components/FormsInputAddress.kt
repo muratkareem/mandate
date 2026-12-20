@@ -64,7 +64,7 @@ fun FormsInputAddress(
     val borderColor = when {
         state is DataState.Error && state.error is FormsInputStateWarning -> colors.jacob
         state is DataState.Error -> colors.lucian
-        focused -> colors.jacob
+        focused -> colors.focus
         else -> colors.line
     }
 

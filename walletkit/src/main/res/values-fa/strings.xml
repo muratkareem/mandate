@@ -314,6 +314,8 @@
     <string name="Settings_BaseCurrency">ارز مرجع</string>
     <string name="Settings_Language">زبان</string>
     <string name="Settings_Theme">زمینه</string>
+    <string name="Terms_Progress">%1$d از %2$d انتخاب شد</string>
+    <string name="Terms_ProgressScroll">%1$d از %2$d انتخاب شد · پایین بروید</string>
     <string name="Settings_Terms">شرایط</string>
     <string name="Settings_Privacy">حریم خصوصی</string>
     <string name="Settings_ShareThisWallet">گفتن به دوستان</string>

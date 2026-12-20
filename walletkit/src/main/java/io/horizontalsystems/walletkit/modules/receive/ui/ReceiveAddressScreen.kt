@@ -17,11 +17,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Icon
+import androidx.compose.material.Text
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -46,6 +46,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.res.ResourcesCompat
@@ -70,6 +71,7 @@ import io.horizontalsystems.walletkit.modules.receive.ReceiveModule
 import io.horizontalsystems.walletkit.ui.compose.ColoredTextStyle
 import io.horizontalsystems.walletkit.ui.compose.ComposeAppTheme
 import io.horizontalsystems.walletkit.ui.compose.TranslatableString
+import io.horizontalsystems.walletkit.ui.compose.WalletUi
 import io.horizontalsystems.walletkit.ui.compose.components.ButtonSecondaryCircle
 import io.horizontalsystems.walletkit.ui.compose.components.ErrorScreenWithAction
 import io.horizontalsystems.walletkit.ui.compose.components.HSpacer
@@ -87,7 +89,6 @@ import io.horizontalsystems.walletkit.ui.compose.components.captionSB_jacob
 import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
 import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
-import io.horizontalsystems.walletkit.ui.compose.components.subhead2_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead_grey
 import io.horizontalsystems.walletkit.ui.compose.components.title3_leah
 import io.horizontalsystems.walletkit.ui.helpers.TextHelper
@@ -168,7 +169,7 @@ fun ReceiveAddressScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp)
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .clip(WalletUi.panel)
                                     .background(ComposeAppTheme.colors.lawrence),
                             ) {
                                 Column(
@@ -191,7 +192,7 @@ fun ReceiveAddressScreen(
                                     VSpacer(32.dp)
                                     Box(
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(WalletUi.compact)
                                             .background(ComposeAppTheme.colors.white)
                                             .size(224.dp),
                                         contentAlignment = Alignment.Center
@@ -199,9 +200,11 @@ fun ReceiveAddressScreen(
                                         QrCodeImage(uiState.uri)
                                     }
                                     VSpacer(24.dp)
-                                    subhead2_leah(
-                                        modifier = Modifier.padding(horizontal = 46.dp),
+                                    Text(
+                                        modifier = Modifier.padding(horizontal = WalletUi.gutter),
                                         text = uiState.address,
+                                        style = ComposeAppTheme.typography.identifier.copy(textDirection = TextDirection.Ltr),
+                                        color = ComposeAppTheme.colors.leah,
                                         textAlign = TextAlign.Center,
                                     )
 
@@ -490,7 +493,7 @@ fun AmountInputDialog(
     Dialog(onDismissRequest = onDismissRequest) {
         Column(
             Modifier
-                .clip(RoundedCornerShape(16.dp))
+                .clip(WalletUi.panel)
                 .background(ComposeAppTheme.colors.lawrence)
         ) {
             VSpacer(24.dp)

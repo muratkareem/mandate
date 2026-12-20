@@ -5,7 +5,8 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -113,8 +115,12 @@ private fun MandatesScreen(onClose: () -> Unit) {
     val scrollState = key(screen) { rememberScrollState() }
     HSScaffold(title = stringResource(title), onBack = ::back) {
         Column(
-            Modifier.fillMaxWidth().verticalScroll(scrollState).padding(WalletUi.gutter),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            Modifier.align(Alignment.TopCenter)
+                .widthIn(max = 520.dp)
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .verticalScroll(scrollState)
+                .padding(horizontal = WalletUi.pageInset, vertical = 16.dp),
         ) {
             when (screen) {
                 MandateScreen.HOME -> {
@@ -124,7 +130,7 @@ private fun MandatesScreen(onClose: () -> Unit) {
                 MandateScreen.IMPORT -> {
                     MandateImport()
                     HSButton(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                         title = stringResource(if (checking) R.string.Mandate_Checking else R.string.Mandate_Choose),
                         loadingIndicator = checking,
                         enabled = !checking,
@@ -161,7 +167,7 @@ private fun MandatesScreen(onClose: () -> Unit) {
 @Composable
 private fun MandateButton(label: Int, onClick: () -> Unit) {
     HSButton(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
         title = stringResource(label),
         onClick = onClick,
     )

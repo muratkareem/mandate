@@ -700,6 +700,8 @@
     <string name="Settings_BaseCurrency">기초 통화</string>
     <string name="Settings_Language">언어</string>
     <string name="Settings_Theme">테마</string>
+    <string name="Terms_Progress">%1$d/%2$d개 선택</string>
+    <string name="Terms_ProgressScroll">%1$d/%2$d개 선택 · 아래로 스크롤하세요</string>
     <string name="Settings_Terms">약관</string>
     <string name="Settings_Privacy">개인정보</string>
     <string name="Settings_ShareThisWallet">친구에게 추천하기</string>

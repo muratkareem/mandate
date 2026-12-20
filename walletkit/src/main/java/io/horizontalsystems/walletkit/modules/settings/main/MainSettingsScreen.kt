@@ -51,6 +51,7 @@ import io.horizontalsystems.walletkit.modules.contacts.ContactsRouterPage
 import io.horizontalsystems.walletkit.modules.contacts.Mode
 import io.horizontalsystems.walletkit.modules.manageaccounts.ManageAccountsModule
 import io.horizontalsystems.walletkit.modules.manageaccounts.ManageAccountsPage
+import io.horizontalsystems.walletkit.modules.mandate.MandateMark
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.mandate.MandatesPage
 import io.horizontalsystems.walletkit.modules.settings.about.AboutPage
@@ -72,6 +73,7 @@ import io.horizontalsystems.walletkit.modules.walletconnect.WCErrorNoAccountShee
 import io.horizontalsystems.walletkit.modules.walletconnect.WCManager
 import io.horizontalsystems.walletkit.modules.walletconnect.list.WCListPage
 import io.horizontalsystems.walletkit.ui.compose.ComposeAppTheme
+import io.horizontalsystems.walletkit.ui.compose.WalletUi
 import io.horizontalsystems.walletkit.ui.compose.components.AppBar
 import io.horizontalsystems.walletkit.ui.compose.components.BadgeText
 import io.horizontalsystems.walletkit.ui.compose.components.CellSingleLineLawrenceSection
@@ -153,32 +155,31 @@ private fun SettingSections(
         }
     }
 
-    CellUniversalLawrenceSection {
-        HsSettingCell(
-            R.string.Mandate_Title,
-            R.drawable.shield_24,
-            iconTint = ComposeAppTheme.colors.jacob,
-            onClick = { navigation.slideFromRight(MandatesPage) }
-        )
-    }
-
-    VSpacer(16.dp)
-    BannerCarousel(banners = banners)
-
-    CellUniversalLawrenceSection(
-        listOf {
-            HsSettingCell(
-                R.string.UnstoppableLabs_Title,
-                R.drawable.flask_24,
-                iconTint = ComposeAppTheme.colors.jacob,
-                onClick = {
-                    navigation.slideFromRight(UnstoppableLabsPage)
-                }
+    RowUniversal(
+        modifier = Modifier.padding(horizontal = WalletUi.pageInset),
+        verticalPadding = 12.dp,
+        onClick = { navigation.slideFromRight(MandatesPage) }
+    ) {
+        MandateMark(Modifier.size(48.dp))
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Text(
+                text = stringResource(R.string.Mandate_Title),
+                style = ComposeAppTheme.typography.headline1,
+                color = ComposeAppTheme.colors.leah
+            )
+            Text(
+                text = stringResource(R.string.Mandate_Approvals),
+                style = ComposeAppTheme.typography.subheadR,
+                color = ComposeAppTheme.colors.grey
             )
         }
-    )
-
-    VSpacer(24.dp)
+        Icon(
+            painter = painterResource(R.drawable.arrow_m_right_24),
+            contentDescription = null,
+            tint = ComposeAppTheme.colors.grey
+        )
+    }
+    VSpacer(16.dp)
 
     CellUniversalLawrenceSection(
         listOfNotNull({
@@ -330,7 +331,23 @@ private fun SettingSections(
         }
     )
 
-    VSpacer(4.dp)
+    VSpacer(16.dp)
+    BannerCarousel(banners = banners)
+
+    CellUniversalLawrenceSection(
+        listOf {
+            HsSettingCell(
+                R.string.UnstoppableLabs_Title,
+                R.drawable.flask_24,
+                iconTint = ComposeAppTheme.colors.jacob,
+                onClick = {
+                    navigation.slideFromRight(UnstoppableLabsPage)
+                }
+            )
+        }
+    )
+
+    VSpacer(WalletUi.sectionSpace)
 
     if (isFDroidBuild) {
         PremiumHeader(R.string.Premium_TitleForDroid)
@@ -543,10 +560,8 @@ fun HsSettingCell(
         )
         body_leah(
             text = stringResource(title),
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = 16.dp)
+            modifier = Modifier.weight(1f).padding(horizontal = 12.dp)
         )
-        Spacer(Modifier.weight(1f))
 
         if (counterBadge != null) {
             BadgeText(
@@ -565,7 +580,7 @@ fun HsSettingCell(
             Image(
                 modifier = Modifier.size(20.dp),
                 painter = painterResource(id = R.drawable.ic_attention_red_20),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.Alert_TitleWarning),
             )
             Spacer(Modifier.width(12.dp))
         }

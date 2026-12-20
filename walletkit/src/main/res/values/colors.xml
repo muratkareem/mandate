@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="wallet_canvas">#F2F4F8</color>
+    <color name="wallet_canvas">#F7F6F2</color>
     <!--Colors-->
     <color name="ripple_white">#b2ffffff</color>
     <color name="ripple_black">#1f000000</color>
